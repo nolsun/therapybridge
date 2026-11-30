@@ -79,6 +79,7 @@ export function initDelivery({answers, summaryItems, onChange}) {
       for (const field of form.querySelectorAll('input')) field.disabled = true;
       root.querySelector('.delivery-ask').hidden = true;
       done.hidden = false;
+      root.querySelector('.restart').hidden = false;
       root.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth'});
       done.focus({preventScroll: true});
     } catch (err) {

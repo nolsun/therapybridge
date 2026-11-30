@@ -12,9 +12,9 @@
 <body>
 
 <a class="skip" href="#intro">İçeriğe geç</a>
-<header class="header"><a class="brand" href="#intro" aria-label="therapybridge, başlangıç"><span class="brand-row"><img class="brand-mark" src="journey/assets/logo-variants/logo-1.png" alt="" width="50" height="18"><span class="brand-name">therapybridge</span></span><span class="brand-sub">terapiye başlamadan önce</span></a><nav aria-label="Ana gezinme"><button type="button" class="text-button" data-open-track>Yolculuğun</button><button class="text-button" data-dialog="about">Bu alan hakkında</button></nav></header>
+<header class="header"><a class="brand" href="#intro" aria-label="therapybridge, başlangıç"><span class="brand-row"><img class="brand-mark" src="journey/assets/logo-variants/logo-1.png" alt="" width="50" height="18"><span class="brand-name">therapybridge</span></span><span class="brand-sub">terapiye başlamadan önce</span></a><nav aria-label="Ana gezinme"><button type="button" class="text-button" data-open-track>Yolculuğun</button><button class="text-button" data-dialog="about"><span class="nav-long">Bu alan hakkında</span><span class="nav-short">Hakkında</span></button></nav></header>
 <main class="layout" id="journey">
-<aside class="visual" aria-label="Duraklar boyunca ilerleyen çizim"><div class="visual-top"><span class="small-label">&nbsp;</span><span class="scene-index" id="sceneCount">&nbsp;</span></div><div class="world-wrap"><svg id="world" viewBox="0 0 900 1460" role="img" aria-labelledby="worldTitle worldDesc"><title id="worldTitle">Kendine doğru bir yolculuk</title><desc id="worldDesc">Pastel renkli basamaklardan geçen bir kişi, her durakta başka insanlarla karşılaşıyor ve sonunda bir danışmanlık odasına ulaşıyor.</desc></svg></div><div class="visual-caption"><span class="caption-line" aria-hidden="true">-</span><p id="sceneCaption">İlk adımı buraya gelerek attın bile.</p><span class="compass" aria-hidden="true">✳</span></div><nav class="map-nav" aria-label="Yolculuk durakları"><a href="#intro" aria-label="Başlangıç" class="active"><span></span></a><a href="#room" aria-label="Birlikte"><span></span></a></nav></aside>
+<aside class="visual" aria-label="Duraklar boyunca ilerleyen çizim"><div class="visual-top"><span class="small-label">&nbsp;</span><span class="scene-index" id="sceneCount">&nbsp;</span></div><div class="world-wrap"><svg id="world" viewBox="0 0 900 1460" role="img" aria-labelledby="worldTitle worldDesc"><title id="worldTitle">Kendine doğru bir yolculuk</title><desc id="worldDesc">Pastel renkli basamaklardan geçen bir kişi, her durakta başka insanlarla karşılaşıyor ve sonunda bir danışmanlık odasına ulaşıyor.</desc></svg></div><div class="visual-caption"><span class="caption-line" aria-hidden="true">-</span><p id="sceneCaption">İlk adımı buraya gelerek attın bile.</p></div><nav class="map-nav" aria-label="Yolculuk durakları"><a href="#intro" aria-label="Başlangıç" class="active"><span></span></a><a href="#room" aria-label="Birlikte"><span></span></a></nav></aside>
 <div class="story">
 <section class="intro" id="intro" data-scene="0"><div class="intro-top"><span class="small-label">SANA AİT BİR YOL HARİTASI</span></div><h1>Terapiye başlamadan önce <em>aklındaki soruları birlikte cevaplayalım.</em></h1><p class="intro-copy second">Araştırmalar, bizi terapiye başlamaktan alıkoyan şeyin çoğu zaman terapiye dair aklımızdaki düşünceler ve cevapsız kalan soru işaretleri olduğunu gösteriyor <span class="cite">(Andrade ve ark., 2014)</span>. Terapinin nasıl işlediğini en başta konuşmak ise sürecin yarıda kalma ihtimalini azaltıyor <span class="cite">(Swift, Penix ve Li, 2023)</span>.</p><button type="button" class="text-button read-more" aria-expanded="false">Devamını oku</button><a class="primary" href="#questions">Soruları birlikte cevaplayalım <svg class="button-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a><div class="intro-meta"><button type="button" class="meta-line" data-note="all" aria-haspopup="dialog"><span>Yaklaşık 5 dakika</span><i aria-hidden="true">·</i><span>Ücretsiz</span><i aria-hidden="true">·</i><span>Uzman değerlendirmesi</span><span class="meta-info" aria-hidden="true">i</span><span class="sr-only">Ayrıntıları göster</span></button></div><div class="intro-notes"><p class="intro-free" id="note-free">therapybridge, terapiye başlamadan önceki zorlukları azaltmayı amaçlayan ücretsiz ve gönüllü bir girişimdir.</p><p class="intro-free" id="note-readers">Yanıtlarını bir psikolog ya da psikolojik danışman okur ve sorularını sana özel olarak yanıtlar. E-posta adresin dışında hiçbir kişisel bilgi paylaşman gerekmez; yazdığın notlarda da adını ya da seni tanıtacak ayrıntıları vermene gerek yok.</p><p class="intro-warning" role="note"><strong>Bu bir acil durum hizmeti değildir.</strong> İntihar riski ya da kendine zarar verme düşüncen varsa lütfen hemen 112 Acil Çağrı Merkezi'ni ara.</p></div></section>
 <div id="questions"></div>
@@ -53,19 +53,10 @@
 </div>
 
 
-<button class="text-button restart">Yolun başına dön <span aria-hidden="true">↺</span></button>
+<button class="text-button restart" hidden>Yolun başına dön <span aria-hidden="true">↺</span></button>
 <footer class="site-footer">
-<div class="footer-brand">
 <span class="brand-row"><img class="brand-mark" src="journey/assets/logo-variants/logo-1.png" alt="" width="40" height="15"><span class="brand-name">therapybridge</span></span>
-<span class="brand-sub">terapiye başlamadan önce</span>
-<p class="footer-line">Her yolculuk kendine özgü. İlk adımı attığın için teşekkürler.</p>
-</div>
-<nav class="footer-links" aria-label="Alt bağlantılar">
-<button type="button" class="text-button" data-open-track>Yol haritanı al</button>
-<button type="button" class="text-button" data-dialog="about">Bu alan hakkında</button>
-<button type="button" class="text-button" data-dialog="privacy">Gizlilik ve aydınlatma metni</button>
-</nav>
-<p class="footer-care"><span class="footer-dot" aria-hidden="true"></span><span>Acil bir durumdaysan lütfen hemen <a href="tel:112">112</a>'yi ara.</span></p>
+<nav class="footer-links" aria-label="Alt bağlantılar"><button type="button" class="text-button" data-dialog="privacy">Gizlilik ve aydınlatma metni</button></nav>
 <div class="footer-bottom"><span>© 2026 therapybridge</span><span>Ücretsiz ve gönüllü bir girişim</span></div>
 </footer>
 </div></section>
