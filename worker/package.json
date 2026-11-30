@@ -4,7 +4,8 @@
   "description": "therapybridge site + API on Cloudflare Workers",
   "scripts": {
     "dev": "wrangler dev --local",
-    "test": "node test/api.test.mjs",
+    "test": "node test/unit.test.mjs && node test/api.test.mjs",
+    "test:unit": "node test/unit.test.mjs",
     "keys": "node -e \"const c=require('crypto');console.log('ENC_KEY='+c.randomBytes(32).toString('base64'));console.log('CODE_PEPPER='+c.randomBytes(32).toString('base64'))\"",
     "deploy": "wrangler deploy"
   },

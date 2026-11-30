@@ -19,8 +19,9 @@ const b64url = text => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g
 /** Returns the signed-in e-mail, or null when the request is not allowed. */
 export async function adminIdentity(request, env) {
   // local runs only (`wrangler dev` with ADMIN_DEV_BYPASS=true in .dev.vars): no Access there
+  // Never once Access is configured: a live deployment can't be opened by a forged Host header.
   const host = new URL(request.url).hostname;
-  if (env.ADMIN_DEV_BYPASS === 'true' && (host === 'localhost' || host === '127.0.0.1')) return 'yerel-deneme';
+  if (env.ADMIN_DEV_BYPASS === 'true' && !env.ACCESS_AUD && !env.ACCESS_TEAM_DOMAIN && (host === 'localhost' || host === '127.0.0.1')) return 'yerel-deneme';
 
   const team = env.ACCESS_TEAM_DOMAIN, aud = env.ACCESS_AUD;
   const token = request.headers.get('Cf-Access-Jwt-Assertion');

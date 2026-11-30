@@ -6,3 +6,7 @@ CODE_PEPPER=
 ADMIN_DEV_BYPASS=true
 # Leave empty locally: e-mails are printed to the console instead of being sent.
 RESEND_API_KEY=
+# Local only: print e-mails to the console instead of sending them.
+DEV_LOG_MAIL=true
+# Set to off to skip the mail-domain DNS check (e.g. offline).
+MX_CHECK=on

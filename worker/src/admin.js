@@ -2,6 +2,7 @@
 // Plain server-rendered HTML; no script, nothing cached.
 import {listApplications, loadApplication, saveReply, KEEP_HOURS} from './store.js';
 import {sendRoadmap} from './mail.js';
+import {ADMIN_CSP} from './headers.js';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const when = ms => new Date(ms).toLocaleString('tr-TR', {timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', weekday: 'short', hour: '2-digit', minute: '2-digit'});
@@ -32,7 +33,7 @@ button{margin-top:12px;padding:12px 22px;border:0;background:var(--ink);color:#f
 .note{font-size:13px;color:var(--muted)}.ok{border:1px solid #b9cbbd;background:#f6f8f1;padding:10px 14px;margin:0 0 18px}
 .empty{color:var(--muted);padding:30px 0}
 </style></head><body><main><a class="brand" href="/admin">therapybridge · yönetim</a>${body}</main></body></html>`,
-{headers: {'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'same-origin'}});
+{headers: {'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'same-origin', 'Content-Security-Policy': ADMIN_CSP, 'X-Content-Type-Options': 'nosniff', 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains'}});
 
 function tag(item) {
   if (item.state === 'answered') return '<span class="tag answered">Yanıtlandı</span>';
@@ -69,14 +70,14 @@ export async function adminReply(request, env, id) {
   const rec = await loadApplication(env, id);
   if (!rec) return adminDetail(env, id);
   const form = await request.formData();
-  const reply = String(form.get('reply') || '').trim().slice(0, 20000);
+  const value = form.get('reply'), reply = (typeof value === 'string' ? value : '').trim().slice(0, 20000);
   if (!reply) return adminDetail(env, id, 'Yol haritası boş olamaz.');
   const saved = await saveReply(env, id, rec, reply);
   try {
-    await sendRoadmap(env, {to: saved.email, reply, createdAt: saved.createdAt});
+    await sendRoadmap(env, {to: saved.email, reply, createdAt: saved.createdAt, id, version: saved.repliedAt});
     return adminDetail(env, id, 'Yol haritası kaydedildi ve e-postayla gönderildi.');
   } catch (err) {
-    console.error('roadmap mail failed', err);
+    console.error('roadmap mail failed:', err?.message);
     return adminDetail(env, id, 'Yol haritası kaydedildi ve sayfada görünüyor, ama e-posta gönderilemedi.');
   }
 }

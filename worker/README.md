@@ -19,7 +19,7 @@ cd worker
 npm install
 cp .dev.vars.example .dev.vars   # ardından: npm run keys → çıkan iki satırı .dev.vars'a yapıştır
 npm run dev                      # http://127.0.0.1:8787  (site + API + /admin)
-npm test                         # başka bir terminalde: uçtan uca kontrol
+npm test                         # başka bir terminalde: birim + uçtan uca güvenlik testleri
 ```
 Yerelde e-postalar gönderilmez, terminale yazılır. `/admin` sayfası yalnızca localhost'ta Access olmadan açılır (`ADMIN_DEV_BYPASS=true`).
 `python3 -m http.server` ile açılan sitede eski deneme modu çalışmaya devam eder.
@@ -32,11 +32,12 @@ Yerelde e-postalar gönderilmez, terminale yazılır. `/admin` sayfası yalnızc
    - `npx wrangler secret put CODE_PEPPER`
 
    Bu anahtarları güvenli bir yerde saklayın. ENC_KEY değişirse mevcut başvurular okunamaz.
-4. **Resend.** resend.com'da hesap açın, alan adınızı doğrulayın (DNS kayıtları), bir API anahtarı oluşturun. Sonra `npx wrangler secret put RESEND_API_KEY`
+4. **Resend ve e-posta DNS kayıtları.** Adım adım anlatım `EMAIL.md` dosyasında: SPF, DKIM, DMARC, yanıt adresi, izlemeyi kapatma ve mail-tester ile test. API anahtarı için: `npx wrangler secret put RESEND_API_KEY`
 5. **`wrangler.toml` içindeki `[vars]` alanı.**
    - `SITE_URL`: sitenin adresi
    - `MAIL_FROM`: doğrulanmış alan adından bir gönderen adresi
    - `COUNSELOR_EMAIL`: bildirimlerin gideceği adres
+   - `REPLY_TO`: ziyaretçi yanıtlarının gideceği adres
 6. **Cloudflare Access.**
    - Zero Trust → Access → Applications bölümünde bir "Self-hosted" uygulama oluşturun.
    - Alan adı: `<site>/admin*`. Kural: yalnızca sizin e-postanız; giriş yöntemi "One-time PIN".
@@ -44,6 +45,25 @@ Yerelde e-postalar gönderilmez, terminale yazılır. `/admin` sayfası yalnızc
 7. **Yayınlama.** `npm run deploy`. Ardından Workers → therapybridge → Settings → Domains & Routes bölümünden alan adınızı bağlayın.
 8. **Kontrol.** Siteden bir deneme başvurusu yapın, e-postayı ve `/admin` sayfasını kontrol edin.
 9. **Arama motorları.** Hazır olunca `index.html` içindeki `noindex` satırını kaldırın.
+
+## Güvenlik önlemleri ve testler
+- `test/unit.test.mjs` sunucu gerektirmez. Şunları sınar:
+  - takip kodlarının rastgeleliği ve dağılımı
+  - şifrelemenin kurcalanmaya dayanıklılığı
+  - Cloudflare Access imzası: sahte imza, `alg: none` hilesi, süresi dolmuş belirteç, yanlış uygulama ya da ekip
+  - e-posta doğrulama (30 saldırı amaçlı adres)
+  - e-postalarda zararlı kodun etkisizleşmesi
+  - canlıda kişisel verinin kayıtlara düşmemesi
+- `test/api.test.mjs` çalışan yerel sunucuya karşı çalışır. Şunları sınar:
+  - CSRF ve yanlış içerik türü
+  - büyük istekler
+  - başlık enjeksiyonu
+  - zararlı kodun yönetim sayfasında etkisiz kalması
+  - yetkisiz yönetim erişimi
+  - güvenlik başlıkları
+  - 300 rastgele bozuk istekle çökme denemesi
+  - hız sınırı
+- Site ve yönetim sayfası sıkı bir CSP ile sunulur. Başka siteden kod yüklenemez, sayfa çerçeveye alınamaz. Statik dosyalar için başlıklar kökteki `_headers` dosyasındadır.
 
 ## Notlar
 - Yanıt süresi kuralı `journey/workdays.js` dosyasından gelir. 2028 dini bayramları her iki taraf için de oraya eklenmelidir.

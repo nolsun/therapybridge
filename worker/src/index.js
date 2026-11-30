@@ -9,13 +9,13 @@ import {saveApplication, findByCode, loadApplication, KEEP_HOURS} from './store.
 import {sendConfirmation, sendNewApplicationNotice} from './mail.js';
 import {adminIdentity} from './access.js';
 import {adminList, adminDetail, adminReply} from './admin.js';
+import {normaliseEmail, cleanAnswers, domainTakesMail, text, LIMITS} from './validate.js';
+import {SITE_HEADERS, withHeaders} from './headers.js';
 
 const REPLY_HOURS = 24;          // working hours, same rule as the countdown on the page
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const LIMITS = {answers: 40, question: 400, answer: 3000, total: 30000};
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
-  status, headers: {'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store'},
+  status, headers: {'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff'},
 });
 const clientIp = request => request.headers.get('CF-Connecting-IP') || 'local';
 
@@ -25,33 +25,36 @@ async function limited(binding, request) {
   return !success;
 }
 
-// only same-site pages may call the API or post the admin form
-function sameOrigin(request) {
+// Only same-site pages may call the API or post the admin form. Browsers always send Origin on
+// a cross-site POST; for the admin form it is required outright.
+function sameOrigin(request, {required = false} = {}) {
   const origin = request.headers.get('Origin');
-  return !origin || origin === new URL(request.url).origin;
+  if (!origin) return !required;
+  return origin === new URL(request.url).origin;
 }
 
-function cleanAnswers(raw) {
-  if (!Array.isArray(raw) || !raw.length || raw.length > LIMITS.answers) return null;
-  const out = [];
-  let total = 0;
-  for (const item of raw) {
-    const question = String(item?.question ?? '').trim().slice(0, LIMITS.question);
-    const answer = String(item?.answer ?? '').trim().slice(0, LIMITS.answer);
-    if (!question || !answer) continue;
-    total += question.length + answer.length;
-    out.push({question, answer});
-  }
-  return out.length && total <= LIMITS.total ? out : null;
+// JSON only, and small: anything else is refused before it is read
+async function readJson(request) {
+  if (!(request.headers.get('Content-Type') || '').toLowerCase().startsWith('application/json')) return {error: json({message: 'JSON bekleniyor'}, 415)};
+  const declared = Number(request.headers.get('Content-Length') || 0);
+  if (declared > LIMITS.body) return {error: json({message: 'İstek çok büyük'}, 413)};
+  const text = await request.text();
+  if (text.length > LIMITS.body) return {error: json({message: 'İstek çok büyük'}, 413)};
+  try {
+    const body = JSON.parse(text);
+    return body && typeof body === 'object' && !Array.isArray(body) ? {body} : {error: json({message: 'Geçersiz istek'}, 400)};
+  } catch { return {error: json({message: 'Geçersiz istek'}, 400)}; }
 }
 
 async function apply(request, env, ctx) {
   if (await limited(env.RL_APPLY, request)) return json({message: 'Çok fazla deneme'}, 429);
-  let body;
-  try { body = await request.json(); } catch { return json({message: 'Geçersiz istek'}, 400); }
-  const email = String(body.email || '').trim().toLowerCase();
+  const {body, error} = await readJson(request);
+  if (error) return error;
+  const email = normaliseEmail(body.email);
   const answers = cleanAnswers(body.answers);
-  if (!EMAIL_PATTERN.test(email) || email.length > 254 || body.consent !== true || !answers) return json({message: 'Eksik ya da geçersiz bilgi'}, 400);
+  if (!email) return json({message: 'Geçersiz e-posta', field: 'email'}, 400);
+  if (body.consent !== true || !answers) return json({message: 'Eksik ya da geçersiz bilgi'}, 400);
+  if (!body.website && !await domainTakesMail(email.split('@')[1], {skip: env.MX_CHECK === 'off'})) return json({message: 'Bu adrese e-posta gönderilemiyor', field: 'email'}, 400);
   const createdAt = Date.now();
   const replyBy = addWorkingHours(new Date(createdAt), REPLY_HOURS).getTime();
   // the hidden "website" field is filled only by bots: answer as usual, store nothing
@@ -63,18 +66,18 @@ async function apply(request, env, ctx) {
   // e-mails go out after the answer, so a slow mail service never delays the visitor
   ctx.waitUntil(Promise.allSettled([
     sendConfirmation(env, {to: email, code, replyBy, answers}),
-    sendNewApplicationNotice(env, {replyBy}),
-  ]).then(results => results.forEach(r => r.status === 'rejected' && console.error('mail failed', r.reason))));
+    sendNewApplicationNotice(env, {replyBy, ref: id}),
+  ]).then(results => results.forEach(r => r.status === 'rejected' && console.error('mail failed:', r.reason?.message))));
   return json({code, validHours: KEEP_HOURS, replyBy: new Date(replyBy).toISOString()});
 }
 
 async function status(request, env) {
   if (await limited(env.RL_STATUS, request)) return json({message: 'Çok fazla deneme'}, 429);
-  let body;
-  try { body = await request.json(); } catch { return json({message: 'Geçersiz istek'}, 400); }
-  const code = String(body.code || '').trim().toUpperCase();
-  const email = String(body.email || '').trim().toLowerCase();
-  if (!CODE_PATTERN.test(code) || !EMAIL_PATTERN.test(email)) return json({}, 404);
+  const {body, error} = await readJson(request);
+  if (error) return error;
+  const code = text(body.code).trim().toUpperCase();
+  const email = normaliseEmail(body.email);
+  if (!CODE_PATTERN.test(code) || !email) return json({}, 404);
   const [codeHash, emailHash] = await Promise.all([keyedHash(env.CODE_PEPPER, code), keyedHash(env.CODE_PEPPER, `email:${email}`)]);
   const link = await findByCode(env, codeHash);
   // same answer for a wrong code and a wrong e-mail: nothing to learn from guessing
@@ -90,7 +93,7 @@ async function admin(request, env, path) {
   const id = path.match(/^\/admin\/([0-9a-f]{24})$/)?.[1];
   if (request.method === 'GET' && (path === '/admin' || path === '/admin/')) return adminList(env, who);
   if (id && request.method === 'GET') return adminDetail(env, id);
-  if (id && request.method === 'POST') return sameOrigin(request) ? adminReply(request, env, id) : new Response('Geçersiz istek', {status: 403});
+  if (id && request.method === 'POST') return sameOrigin(request, {required: true}) ? adminReply(request, env, id) : new Response('Geçersiz istek', {status: 403});
   return new Response('Bulunamadı', {status: 404});
 }
 
@@ -98,7 +101,8 @@ async function admin(request, env, path) {
 async function sitePage(request, env) {
   const res = await env.ASSETS.fetch(request);
   if (!(res.headers.get('Content-Type') || '').includes('text/html')) return res;
-  return new HTMLRewriter().on('head', {element(head) { head.append('<meta name="truesupport-api" content="/api">', {html: true}); }}).transform(res);
+  const page = new HTMLRewriter().on('head', {element(head) { head.append('<meta name="truesupport-api" content="/api">', {html: true}); }}).transform(res);
+  return withHeaders(page, SITE_HEADERS);
 }
 
 export default {
@@ -112,7 +116,7 @@ export default {
         if (path === '/api/status') return await status(request, env);
         return json({message: 'Bulunamadı'}, 404);
       }
-      if (path === '/admin' || path.startsWith('/admin/')) return await admin(request, env, path);
+      if (path === '/admin' || path.startsWith('/admin/')) return withHeaders(await admin(request, env, path), {'X-Robots-Tag': 'noindex, nofollow'});
       if (path === '/' || path === '/index.html') return await sitePage(request, env);
       return env.ASSETS.fetch(request);
     } catch (err) {

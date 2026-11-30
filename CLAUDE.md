@@ -40,7 +40,8 @@ Bu değerler `journey/delivery.js` içinde tanımlı.
   - KV'de şifreli kayıt tutuluyor, 72 saat sonra kendiliğinden siliniyor.
   - E-posta için Resend, yönetim sayfası girişi için Cloudflare Access kullanılıyor. Yeni başvuruda danışmana içeriksiz bildirim gidiyor.
   - Yerelde çalıştırmak için: `cd worker && npm install && npm run dev`, ardından `npm test`.
-  - Yayına alma adımları `worker/README.md` içinde.
+  - Yayına alma adımları `worker/README.md` içinde. E-postaların spama düşmemesi için gereken DNS kayıtları ve Resend ayarları `worker/EMAIL.md` içinde.
+  - Güvenlik testleri `npm test` ile çalışıyor: 74 birim + 49 uçtan uca kontrol.
   - Yayına çıkmayacak dosyalar kökteki `.assetsignore` dosyasında listeli.
 
 ## Çalışma kuralları (kullanıcının tercihleri)

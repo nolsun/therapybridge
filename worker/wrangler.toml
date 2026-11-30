@@ -30,10 +30,12 @@ namespace_id = "1002"
 simple = { limit = 10, period = 60 }
 
 [vars]
-# Fill these in before going live (see README.md).
+# Fill these in before going live (see README.md and EMAIL.md).
 SITE_URL = "https://therapybridge.example"
 MAIL_FROM = "therapybridge <yolharitasi@therapybridge.example>"
 COUNSELOR_EMAIL = ""
+# Where visitors' replies go (forward it with Cloudflare Email Routing). See EMAIL.md.
+REPLY_TO = ""
 # Cloudflare Access protects /admin: team domain (xxx.cloudflareaccess.com) and the app's AUD tag.
 ACCESS_TEAM_DOMAIN = ""
 ACCESS_AUD = ""

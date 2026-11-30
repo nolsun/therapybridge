@@ -4,8 +4,9 @@ const BASE = process.env.BASE || 'http://127.0.0.1:8787';
 let failed = 0, passed = 0;
 const check = (name, ok, extra = '') => { if (ok) passed++; else failed++; console.log(`${ok ? '✓' : '✗'} ${name}${ok || !extra ? '' : `  → ${extra}`}`); };
 // each request from its own address, so the per-IP limits only bite where the test means them to
+const net = 1 + Math.floor(Math.random() * 200);   // fresh addresses on every run
 let ip = 0;
-const post = (path, body, headers = {}) => fetch(BASE + path, {method: 'POST', headers: {'Content-Type': 'application/json', 'CF-Connecting-IP': `10.0.0.${++ip % 250}`, ...headers}, body: JSON.stringify(body)});
+const post = (path, body, headers = {}) => fetch(BASE + path, {method: 'POST', headers: {'Content-Type': 'application/json', 'CF-Connecting-IP': `10.${net}.${Math.floor(++ip / 250)}.${ip % 250}`, ...headers}, body: JSON.stringify(body)});
 const answers = [
   {question: 'Bugün destek almak isteseydin, hangi konuda destek almak isterdin?', answer: 'Kaygı ve zihinsel yoğunluk'},
   {question: 'Birkaç cümleyle detaylandırabilir misin?', answer: 'Son aylarda uyumakta zorlanıyorum.'},
@@ -63,8 +64,64 @@ check('status now answered with the roadmap', st.state === 'answered' && st.repl
 
 // rate limit: 5 applications a minute per address
 let limited = false;
-for (let i = 0; i < 8 && !limited; i++) limited = (await post('/api/applications', {email: 'x@ornek.com', consent: true, answers}, {'CF-Connecting-IP': '10.9.9.9'})).status === 429;
+for (let i = 0; i < 8 && !limited; i++) limited = (await post('/api/applications', {email: 'x@ornek.com', consent: true, answers}, {'CF-Connecting-IP': `10.250.${net}.9`})).status === 429;
 check('too many applications → 429', limited);
+
+// ---- attacks ----
+const raw = (path, body, headers = {}) => fetch(BASE + path, {method: 'POST', headers: {'CF-Connecting-IP': `10.${net}.200.${++ip % 250}`, ...headers}, body});
+check('form olarak gönderilen istek (CSRF) → 415', (await raw('/api/applications', 'email=a@b.com', {'Content-Type': 'application/x-www-form-urlencoded'})).status === 415);
+check('text/plain ile JSON (CORS atlatma) → 415', (await raw('/api/applications', JSON.stringify({email: 'a@b.com', consent: true, answers}), {'Content-Type': 'text/plain'})).status === 415);
+check('100 KB istek → 413', (await raw('/api/applications', JSON.stringify({email: 'a@b.com', consent: true, answers, pad: 'x'.repeat(100 * 1024)}), {'Content-Type': 'application/json'})).status === 413);
+check('bozuk JSON → 400', (await raw('/api/applications', '{"email":', {'Content-Type': 'application/json'})).status === 400);
+check('JSON dizi → 400', (await raw('/api/applications', '[1,2]', {'Content-Type': 'application/json'})).status === 400);
+check('virgülle ikinci alıcı → 400', (await post('/api/applications', {email: 'a@b.com,kurban@ornek.com', consent: true, answers})).status === 400);
+check('satır sonuyla başlık enjeksiyonu → 400', (await post('/api/applications', {email: 'a@b.com\nBcc: kurban@ornek.com', consent: true, answers})).status === 400);
+check('e-posta yerine nesne → 400', (await post('/api/applications', {email: {toString: 'x'}, consent: true, answers})).status === 400);
+check('onay "true" metni (boolean değil) → 400', (await post('/api/applications', {email: 'a@b.com', consent: 'true', answers})).status === 400);
+check('__proto__ ile kirletme denemesi zararsız', (await post('/api/applications', JSON.parse('{"email":"proto@ornek.com","consent":true,"answers":[{"question":"q","answer":"a"}],"__proto__":{"admin":true}}'))).ok);
+check('kodda SQL/joker karakter → 404', (await post('/api/status', {code: "' OR 1=1 --", email})).status === 404 && (await post('/api/status', {code: '*', email: '*'})).status === 404);
+check('kod alanında nesne → 404', (await post('/api/status', {code: {length: 19}, email})).status === 404);
+
+// stored XSS: what a visitor writes is shown to the counselor as text, never as markup
+const xss = '<script>alert(1)</script><img src=x onerror=alert(2)>';
+const xr = await (await post('/api/applications', {email: `xss.${Date.now()}@ornek.com`, consent: true, answers: [{question: 'Soru' + xss, answer: 'Cevap' + xss}]})).json();
+const xlist = await (await fetch(BASE + '/admin')).text();
+const xid = [...xlist.matchAll(/href="\/admin\/([0-9a-f]{24})"/g)].map(m => m[1])[0];
+const xpage = await (await fetch(`${BASE}/admin/${xid}`)).text();
+check('yönetim sayfasında zararlı kod çalışmıyor (kaçışlanmış)', !!xr.code && !xpage.includes('<script>alert') && !/<img src=x/i.test(xpage) && xpage.includes('&lt;script&gt;'));
+check('yönetim yolu: kimlik biçimi dışında → 404', (await fetch(BASE + '/admin/../../etc/passwd')).status !== 200 && (await fetch(BASE + '/admin/xyz')).status === 404);
+check('yönetim formu Origin olmadan → 403', (await fetch(`${BASE}/admin/${xid}`, {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: 'reply=x'})).status === 403);
+// Node's fetch won't change Host; a raw request can
+const {request: httpRequest} = await import('node:http');
+const hostStatus = await new Promise(res => { const u = new URL(BASE); httpRequest({host: u.hostname, port: u.port, path: '/admin', headers: {Host: 'therapybridge.example'}}, r => { r.resume(); res(r.statusCode); }).end(); });
+check('yönetime başka alan adından (Host) erişim → 403', hostStatus === 403, hostStatus);
+check('toString\'i bozuk nesneler sunucuyu çökertmiyor', (await post('/api/status', {code: {toString: 'x'}, email: {toString: 'x'}})).status === 404
+  && (await post('/api/applications', {email: 'a@b.com', consent: true, answers: [{question: {toString: 'x'}, answer: 'a'}]})).status === 400);
+
+// fuzz: hundreds of odd bodies; whatever comes in, the server answers 4xx/2xx, never crashes
+{
+  const values = [null, true, false, 0, -1, 1e308, NaN, '', ' ', 'x'.repeat(5000), '\u0000', '\ud800', '<script>', [], [[]], {}, {toString: 'x'}, {valueOf: 'x'}, {__proto__: null}, {length: 3}, [{}], [null], [{question: [], answer: {}}], [{question: 'q', answer: 'a'}]];
+  const pick = () => values[Math.floor(Math.random() * values.length)];
+  let crashes = 0, statuses = new Set();
+  for (let i = 0; i < 300; i++) {
+    const path = i % 2 ? '/api/status' : '/api/applications';
+    const body = {email: pick(), consent: pick(), answers: pick(), website: pick(), code: pick()};
+    const r = await post(path, body);
+    statuses.add(r.status);
+    if (r.status >= 500) crashes++;
+  }
+  check('300 rastgele bozuk istekte sunucu hiç çökmüyor', crashes === 0, `${crashes} çökme, durumlar: ${[...statuses].join(',')}`);
+}
+
+// headers
+const hHome = (await fetch(BASE + '/')).headers, hStatic = (await fetch(BASE + '/journey/app.js')).headers, hAdmin = (await fetch(BASE + '/admin')).headers;
+const hApi = (await post('/api/status', {code: 'AAAA-BBBB-CCCC-DDDD', email})).headers;
+for (const [name, h] of [['ana sayfa', hHome], ['statik dosya', hStatic]]) {
+  check(`${name}: CSP, nosniff, çerçeve yasağı, HSTS`, (h.get('content-security-policy') || '').includes("frame-ancestors 'none'") && h.get('x-content-type-options') === 'nosniff' && h.get('x-frame-options') === 'DENY' && (h.get('strict-transport-security') || '').includes('max-age'));
+}
+check('yönetim: sıkı CSP, önbelleksiz, arama motoruna kapalı', (hAdmin.get('content-security-policy') || '').startsWith("default-src 'none'") && hAdmin.get('cache-control') === 'no-store' && (hAdmin.get('x-robots-tag') || '').includes('noindex'));
+check('API: önbelleksiz, nosniff', hApi.get('cache-control') === 'no-store' && hApi.get('x-content-type-options') === 'nosniff');
+check('_headers ve .assetsignore yayında değil', (await fetch(BASE + '/_headers')).status === 404 && (await fetch(BASE + '/.assetsignore')).status === 404);
 
 console.log(`\n${passed} geçti, ${failed} başarısız`);
 process.exit(failed ? 1 : 0);

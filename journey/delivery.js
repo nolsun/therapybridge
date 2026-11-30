@@ -67,7 +67,7 @@ export function initDelivery({answers, summaryItems, onChange}) {
     button.disabled = true; status.textContent = 'Gönderiliyor…';
     try {
       const {ok, status: code, data} = await post('/applications', {email, consent: true, website: trap.value, answers: summaryItems()});
-      if (!ok) throw Object.assign(new Error(data.message || ''), {code});
+      if (!ok) throw Object.assign(new Error(data.message || ''), {code, field: data.field});
       status.textContent = '';
       // the question and form give way to a confirmation view with the code and countdown
       const done = root.querySelector('.delivery-done'), card = done.querySelector('.code-card');
@@ -84,6 +84,7 @@ export function initDelivery({answers, summaryItems, onChange}) {
       done.focus({preventScroll: true});
     } catch (err) {
       button.disabled = false;
+      if (err.field === 'email') { status.textContent = 'Bu e-posta adresine ulaşılamıyor gibi görünüyor; lütfen adresi kontrol et.'; form.email.focus(); return; }
       status.textContent = err.code === 429 ? 'Çok kısa sürede birden fazla başvuru geldi; lütfen biraz sonra tekrar dene.'
         : err.code ? 'Başvurun şu anda alınamadı; lütfen daha sonra tekrar dene.'
         : 'Başvuru sistemine şu anda ulaşılamıyor; lütfen daha sonra tekrar dene.';
