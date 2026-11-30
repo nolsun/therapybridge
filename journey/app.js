@@ -116,13 +116,26 @@ addEventListener('scroll',()=>{const limit=scrollLimit();if(scrollY>limit+1){scr
   if(innerWidth>900||e.touches.length>1||document.querySelector('dialog[open]')||e.target.closest('input,textarea,select,label,dialog,.bottom-sheet'))return;
   const sec=current(),r=sec.getBoundingClientRect(),pad=snapPad();
   if(r.height>innerHeight-pad+2)return;                       // taller than the screen: scroll normally
-  start={y:e.touches[0].clientY,x:e.touches[0].clientX,scene:Number(sec.dataset.scene)};},{passive:true});
+  start={y:e.touches[0].clientY,x:e.touches[0].clientX,scene:Number(sec.dataset.scene),sec};},{passive:true});
  addEventListener('touchmove',e=>{if(start&&e.cancelable)e.preventDefault();},{passive:false});
- addEventListener('touchend',e=>{if(!start)return;const t=e.changedTouches[0],dy=start.y-t.clientY,dx=start.x-t.clientX,from=start.scene;start=null;
+ addEventListener('touchend',e=>{if(!start)return;const t=e.changedTouches[0],dy=start.y-t.clientY,dx=start.x-t.clientX,from=start.scene,sec=start.sec;start=null;
   if(Math.abs(dy)<14||Math.abs(dx)>Math.abs(dy)||Date.now()<lockUntil)return;
   lockUntil=Date.now()+650;
-  if(dy>0)goToScene(from+1);else sceneSection(from-1)?.scrollIntoView({behavior:scrollMode()});},{passive:true});
+  // half scrolled past (coming back up from the free-scrolling room): first back to its own start
+  if(dy<0&&sec.getBoundingClientRect().top<snapPad()-20)sec.scrollIntoView({behavior:scrollMode()});
+  else if(dy>0)goToScene(from+1);else sceneSection(from-1)?.scrollIntoView({behavior:scrollMode()});},{passive:true});
  addEventListener('touchcancel',()=>{start=null;},{passive:true});}
+// The last section (form, confirmation, footer) is taller than a phone screen. With mandatory
+// snapping Safari throws it back to its top after the bounce at the page bottom, so snapping
+// is off while the visitor is in it. It comes back only once they are well up into the
+// previous section, so the nearest snap point is that section, not the room.
+{const root=document.documentElement;
+ const freeScroll=()=>{const room=document.querySelector('#room');if(!room)return;
+  const pad=parseFloat(getComputedStyle(root).scrollPaddingTop)||0,top=room.getBoundingClientRect().top;
+  const prev=room.previousElementSibling?.lastElementChild||sceneSection(Number(room.dataset.scene)-1);
+  const back=pad+(prev?.getBoundingClientRect().height||innerHeight)*.6;
+  if(top<=pad+24)root.classList.add('free-scroll');else if(top>back)root.classList.remove('free-scroll');};
+ addEventListener('scroll',freeScroll,{passive:true});addEventListener('resize',freeScroll);freeScroll();}
 let typingTimer=0;
 questionRoot.addEventListener('input',e=>{if(e.target.dataset.answer){answers.set(e.target.dataset.answer,e.target.value);updateSummary();}
  if(e.target.dataset.writing){const svg=document.querySelector('#world');svg.classList.add('typing');clearTimeout(typingTimer);typingTimer=setTimeout(()=>svg.classList.remove('typing'),1200);}});

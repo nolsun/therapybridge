@@ -559,3 +559,4 @@ dialog.bottom-sheet::backdrop{background:#f6e8d299;backdrop-filter:blur(2px)}
 .room-section footer.site-footer{align-items:center}
 .site-footer .footer-links{justify-items:end}
 @media(max-width:900px){.site-footer .footer-links{justify-items:start}}
+html.free-scroll{scroll-snap-type:none}
