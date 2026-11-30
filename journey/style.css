@@ -420,7 +420,9 @@ body.header-pinned .brand img.brand-mark{width:46px}
 #track .primary{margin-top:38px;justify-self:stretch}
 #track .form-status{margin:14px 0 0}
 #track .form-status:empty{display:none}
-#track .reply-card:not([hidden]){margin-top:24px}
+#track[hidden],.track-intro[hidden],.track-result[hidden]{display:none}
+.track-result{margin-top:22px}
+.reply-note{margin:14px 0 0;font-size:13px;color:var(--muted,#7a6c5d)}
 /* reply countdown inside the tracking-code card */
 .countdown{border-top:1px solid var(--line);padding-top:14px;margin-top:4px;display:grid;gap:6px}
 .room-section .code-card .countdown-time{font:500 30px/1.1 var(--sans);letter-spacing:1px;color:var(--blue);font-variant-numeric:tabular-nums;margin:0}

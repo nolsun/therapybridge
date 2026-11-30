@@ -94,11 +94,17 @@ export function initDelivery({answers, summaryItems, onChange}) {
   document.querySelectorAll('[data-open-track]').forEach(b => b.addEventListener('click', () => dialog.showModal()));
   dialog.querySelector('[data-close-track]').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });   // backdrop
-  const track = dialog.querySelector('#track'), trackStatus = track.querySelector('.form-status'), card = track.querySelector('.reply-card');
+  const track = dialog.querySelector('#track'), trackStatus = track.querySelector('.form-status');
+  const intro = dialog.querySelector('.track-intro'), result = dialog.querySelector('.track-result');
+  // once the roadmap is shown only it stays on screen; closing the dialog clears it
+  const showForm = show => { track.hidden = intro.hidden = !show; result.hidden = show; };
+  dialog.addEventListener('close', () => {
+    showForm(true); track.reset(); trackStatus.textContent = '';
+    result.querySelector('.reply-text').textContent = '';
+  });
   track.code.addEventListener('input', () => { track.code.value = normaliseCode(track.code.value); });
   track.addEventListener('submit', async e => {
     e.preventDefault();
-    card.hidden = true;
     const code = normaliseCode(track.code.value);
     if (!CODE_PATTERN.test(code)) { trackStatus.textContent = 'Kod 16 karakterden oluşur (XXXX-XXXX-XXXX-XXXX).'; return; }
     const email = track.email.value.trim();
@@ -110,8 +116,9 @@ export function initDelivery({answers, summaryItems, onChange}) {
       if (!ok) { trackStatus.textContent = 'Bu kod ve e-posta adresiyle bir yol haritası bulunamadı ya da 72 saatlik süresi doldu.'; return; }
       if (data.state !== 'answered') { trackStatus.textContent = 'Başvurun elimde; yol haritan hazır olduğunda burada ve e-postanda olacak.'; return; }
       trackStatus.textContent = '';
-      card.querySelector('.reply-text').textContent = data.reply;   // text only, never HTML
-      card.hidden = false;
+      result.querySelector('.reply-text').textContent = data.reply;   // text only, never HTML
+      showForm(false);
+      dialog.scrollTop = 0;
     } catch {
       trackStatus.textContent = 'Başvuru sistemine şu anda ulaşılamıyor; lütfen daha sonra tekrar dene.';
     }

@@ -73,7 +73,7 @@
 <div class="progress"><a class="bar-emergency" href="tel:112"><span class="bar-dot" aria-hidden="true"></span><span><span class="bar-long">therapybridge bir acil durum hizmeti değildir. </span><span class="bar-short">Acil durum hizmeti değildir. </span>Acil durumlar için <strong>112</strong>'yi arayın.</span></a><div class="progress-track"><span id="progressBar"></span></div></div>
 <dialog id="noteSheet" class="bottom-sheet" aria-labelledby="noteSheetTitle"><span class="sheet-handle" aria-hidden="true"></span><h2 id="noteSheetTitle"></h2><div class="sheet-text"></div><button type="button" class="primary sheet-done">Tamam</button></dialog>
 <dialog id="trackDialog" aria-labelledby="trackTitle"><button class="dialog-close" data-close-track aria-label="Pencereyi kapat">✕</button><span class="small-label">YOLCULUĞUN</span><h2 id="trackTitle">Yol haritanı al</h2>
-<p>Daha önce cevaplarını gönderdiysen, sana verilen takip kodunu ve e-posta adresini girerek yol haritanı burada görebilirsin. Yol haritan 72 saat boyunca saklı ve gizli kalır, ardından silinir.</p>
+<p class="track-intro">Daha önce cevaplarını gönderdiysen, sana verilen takip kodunu ve e-posta adresini girerek yol haritanı burada görebilirsin. Yol haritan 72 saat boyunca saklı ve gizli kalır, ardından silinir.</p>
 <form class="track" id="track" novalidate>
 <label class="follow-up-label" for="track-code">Takip kodun</label>
 <input id="track-code" name="code" autocomplete="off" spellcheck="false" maxlength="32" placeholder="XXXX-XXXX-XXXX-XXXX" translate="no">
@@ -81,8 +81,9 @@
 <input type="email" id="track-email" name="email" autocomplete="email" maxlength="254" placeholder="ornek@eposta.com">
 <button type="submit" class="primary">Yol haritamı göster <svg class="button-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
 <p class="form-status" role="status" aria-live="polite"></p>
-<div class="reply-card" hidden><span class="small-label">YOL HARİTAN</span><div class="reply-text"></div></div>
-</form></dialog>
+</form>
+<div class="track-result" hidden><div class="reply-card"><span class="small-label">YOL HARİTAN</span><div class="reply-text"></div></div>
+<p class="reply-note">Yol haritan 72 saat boyunca saklı ve gizli kalır, ardından silinir.</p></div></dialog>
 <dialog id="infoDialog" aria-labelledby="dialogTitle"><button class="dialog-close" aria-label="Pencereyi kapat">✕</button><span class="small-label">therapybridge</span><h2 id="dialogTitle"></h2><div id="dialogBody"></div><button class="primary dialog-done">Yolculuğa dön <span aria-hidden="true">↙</span></button></dialog>
 <script src="journey/app.js" type="module"></script>
 </body>
