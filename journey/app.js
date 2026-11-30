@@ -105,6 +105,24 @@ let touchY=0;addEventListener('touchstart',e=>{touchY=e.touches[0].clientY;},{pa
 addEventListener('touchmove',e=>{if(touchY-e.touches[0].clientY>0&&scrollY>=scrollLimit()-1){e.preventDefault();waveAtLimit();}},{passive:false});
 // anything else that moves the page (scrollbar, a long wheel flick) is held at the limit
 addEventListener('scroll',()=>{const limit=scrollLimit();if(scrollY>limit+1){scrollTo({top:limit,behavior:'instant'});waveAtLimit();}},{passive:true});
+// Phones: one short swipe moves a whole section. While the current section fits on the
+// screen the page doesn't follow the finger; a swipe of 14px or more goes to the next or
+// previous section (an open question still stops the visitor). Taller sections, fields,
+// dialogs and the note panel keep normal scrolling.
+{let start=null,lockUntil=0;
+ const snapPad=()=>parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
+ const current=()=>{const line=snapPad()+12;let found=null;document.querySelectorAll('[data-scene]').forEach(sec=>{if(sec.getBoundingClientRect().top<=line)found=sec;});return found||sceneSection(0);};
+ addEventListener('touchstart',e=>{start=null;
+  if(innerWidth>900||e.touches.length>1||document.querySelector('dialog[open]')||e.target.closest('input,textarea,select,label,dialog,.bottom-sheet'))return;
+  const sec=current(),r=sec.getBoundingClientRect(),pad=snapPad();
+  if(r.height>innerHeight-pad+2)return;                       // taller than the screen: scroll normally
+  start={y:e.touches[0].clientY,x:e.touches[0].clientX,scene:Number(sec.dataset.scene)};},{passive:true});
+ addEventListener('touchmove',e=>{if(start&&e.cancelable)e.preventDefault();},{passive:false});
+ addEventListener('touchend',e=>{if(!start)return;const t=e.changedTouches[0],dy=start.y-t.clientY,dx=start.x-t.clientX,from=start.scene;start=null;
+  if(Math.abs(dy)<14||Math.abs(dx)>Math.abs(dy)||Date.now()<lockUntil)return;
+  lockUntil=Date.now()+650;
+  if(dy>0)goToScene(from+1);else sceneSection(from-1)?.scrollIntoView({behavior:scrollMode()});},{passive:true});
+ addEventListener('touchcancel',()=>{start=null;},{passive:true});}
 let typingTimer=0;
 questionRoot.addEventListener('input',e=>{if(e.target.dataset.answer){answers.set(e.target.dataset.answer,e.target.value);updateSummary();}
  if(e.target.dataset.writing){const svg=document.querySelector('#world');svg.classList.add('typing');clearTimeout(typingTimer);typingTimer=setTimeout(()=>svg.classList.remove('typing'),1200);}});
