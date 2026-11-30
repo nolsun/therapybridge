@@ -3,7 +3,7 @@
 // Talks to the server only on submit.
 import {addWorkingHours} from './workdays.js';
 
-const API = document.querySelector('meta[name="truesupport-api"]')?.content || '/wp-json/truesupport/v1';
+const API = document.querySelector('meta[name="truesupport-api"]')?.content || '/api';
 const CODE_PATTERN = /^[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$/;   // see the server: 16 chars from a 32-letter alphabet
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 

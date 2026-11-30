@@ -19,4 +19,6 @@ The roadmap backend will be a Cloudflare Worker (user's choice); building it was
 
 **Why:** the user wants these remembered for when the backend is written.
 
+**Status (30 Kasım 2026):** written in `worker/` and tested locally (`npm test`: 26 checks, plus a full browser run); not deployed. User's choices: Resend for e-mail, Cloudflare Access for /admin, content-free "yeni başvuru" notice to the counselor. Deploy steps: worker/README.md.
+
 **How to apply:** when starting the Worker, build from this list and confirm it with the user first. Related: [[no-canva]]

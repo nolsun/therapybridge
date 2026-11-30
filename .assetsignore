@@ -1,0 +1,18 @@
+# Files the Worker must NOT publish as part of the site (see worker/wrangler.toml).
+.git
+.gitignore
+.assetsignore
+.claude
+.DS_Store
+CLAUDE.md
+docs
+worker
+**/*.py
+journey/assets/originals
+journey/assets/symbols/source
+journey/assets/new-people/eski
+journey/assets/logo-variants/logo-2.png
+journey/assets/logo-variants/logo-3.png
+journey/assets/logo-variants/logo-4.png
+journey/assets/logo-variants/logo-5.png
+__pycache__

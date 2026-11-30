@@ -1,0 +1,41 @@
+# therapybridge: one Cloudflare Worker serves the static site and its small API.
+# Not deployed yet. Before the first `npx wrangler deploy`, follow worker/README.md.
+name = "therapybridge"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+# The site itself (index.html, journey/) is served from the repository root.
+# What must not be published is listed in ../.assetsignore.
+[assets]
+directory = "../"
+binding = "ASSETS"
+# The worker answers these first; everything else is a plain static file.
+run_worker_first = ["/", "/index.html", "/api/*", "/admin", "/admin/*"]
+
+# Applications live here, encrypted, and expire on their own after 72 hours.
+# `npx wrangler kv namespace create APPS` prints the real id to put here.
+[[kv_namespaces]]
+binding = "APPS"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Per-IP limits (period is 10 or 60 seconds).
+[[ratelimits]]
+name = "RL_APPLY"
+namespace_id = "1001"
+simple = { limit = 5, period = 60 }
+
+[[ratelimits]]
+name = "RL_STATUS"
+namespace_id = "1002"
+simple = { limit = 10, period = 60 }
+
+[vars]
+# Fill these in before going live (see README.md).
+SITE_URL = "https://therapybridge.example"
+MAIL_FROM = "therapybridge <yolharitasi@therapybridge.example>"
+COUNSELOR_EMAIL = ""
+# Cloudflare Access protects /admin: team domain (xxx.cloudflareaccess.com) and the app's AUD tag.
+ACCESS_TEAM_DOMAIN = ""
+ACCESS_AUD = ""
+# Secrets (never in this file): ENC_KEY, CODE_PEPPER, RESEND_API_KEY
+# set with `npx wrangler secret put NAME`; for local runs put them in worker/.dev.vars.

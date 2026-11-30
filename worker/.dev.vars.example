@@ -1,0 +1,8 @@
+# Copy to .dev.vars for local runs (`npm run dev`). Never commit .dev.vars.
+# Generate keys with:  npm run keys
+ENC_KEY=
+CODE_PEPPER=
+# Lets /admin open on localhost without Cloudflare Access. Only honoured on localhost.
+ADMIN_DEV_BYPASS=true
+# Leave empty locally: e-mails are printed to the console instead of being sent.
+RESEND_API_KEY=

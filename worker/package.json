@@ -1,0 +1,16 @@
+{
+  "name": "therapybridge-worker",
+  "version": "1.0.0",
+  "description": "therapybridge site + API on Cloudflare Workers",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "test": "node test/api.test.mjs",
+    "keys": "node -e \"const c=require('crypto');console.log('ENC_KEY='+c.randomBytes(32).toString('base64'));console.log('CODE_PEPPER='+c.randomBytes(32).toString('base64'))\"",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.1"
+  },
+  "private": true,
+  "type": "module"
+}

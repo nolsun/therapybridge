@@ -35,7 +35,13 @@ Bu değerler `journey/delivery.js` içinde tanımlı.
 - `journey/assets/`:
   - Karakter PNG'leri, `logo-variants/logo-1.png` (seçilen pastel logo), Nunito fontu.
   - Ziyaretçi ölçeği: baş 13.7 birim, boy 81.7 birim (170 cm). Yeni figürleri buna göre ölçekleyin.
-- `worker/`: Cloudflare Worker backend için boş iskelet; backend ertelendi.
+- `worker/`: Cloudflare Worker arka planı. Kod yazıldı ve yerelde test edildi, henüz Cloudflare'e bağlanmadı.
+  - Tek Worker hem siteyi hem `/api/applications`, `/api/status` ve `/admin` adreslerini sunuyor.
+  - KV'de şifreli kayıt tutuluyor, 72 saat sonra kendiliğinden siliniyor.
+  - E-posta için Resend, yönetim sayfası girişi için Cloudflare Access kullanılıyor. Yeni başvuruda danışmana içeriksiz bildirim gidiyor.
+  - Yerelde çalıştırmak için: `cd worker && npm install && npm run dev`, ardından `npm test`.
+  - Yayına alma adımları `worker/README.md` içinde.
+  - Yayına çıkmayacak dosyalar kökteki `.assetsignore` dosyasında listeli.
 
 ## Çalışma kuralları (kullanıcının tercihleri)
 - Canva AI kullanılmayacak, çünkü kota doluyor. Görsel düzeltmeleri yerelde yapılacak: Pillow, SVG ya da CSS.
