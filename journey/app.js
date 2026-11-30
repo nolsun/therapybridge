@@ -310,19 +310,21 @@ function readScroll(){
 function animate(now){
  if(controller.signal.aborted)return;frame=0;const dt=lastTime?Math.min((now-lastTime)/1000,.04):1/60;lastTime=now;
  const old=[...heroPos];
- if(reducedMotion)heroProgress=heroProgressTarget;
- else{const direction=Math.sign(heroProgressTarget-heroProgress);if(direction&&direction!==travelDirection){walkVelocity=0;travelDirection=direction;}const before=walkVelocity;const gap=routeDistance(heroProgress,heroProgressTarget,route);walkVelocity=chasing?Math.min(900,Math.max(165,gap/1.5)):walkingVelocity(walkVelocity,gap,dt);heroProgress=advanceProgress(heroProgress,heroProgressTarget,dt,route,(before+walkVelocity)/2);}
+ {const direction=Math.sign(heroProgressTarget-heroProgress);if(direction&&direction!==travelDirection){walkVelocity=0;travelDirection=direction;}const before=walkVelocity;const gap=routeDistance(heroProgress,heroProgressTarget,route);walkVelocity=chasing?Math.min(900,Math.max(165,gap/1.5)):walkingVelocity(walkVelocity,gap,dt);heroProgress=advanceProgress(heroProgress,heroProgressTarget,dt,route,(before+walkVelocity)/2);}
  const leg=Math.min(finalScene-1,Math.floor(heroProgress)),part=Math.min(1,heroProgress-leg);heroPos=route[leg].map((v,i)=>v+(route[leg+1][i]-v)*part);
- const remaining=Math.abs(heroProgressTarget-heroProgress),walking=remaining>.001&&!reducedMotion;
+ const remaining=Math.abs(heroProgressTarget-heroProgress),walking=remaining>.001;
  const distance=Math.hypot(heroPos[0]-old[0],heroPos[1]-old[1]);
- if(walking){
+ if(walking&&reducedMotion){
+  // reduced motion: the camera keeps its size and calmly follows, no zooming out
+  cameraTarget=[heroPos[0]-camera[2]/2,heroPos[1]-camera[3]*.62,camera[2],camera[3]];
+ }else if(walking){
   const size=mobile()?[460,Math.min(275,mobileLandingHeight*1.25)]:[670,700];
   cameraTarget=[heroPos[0]-size[0]/2,heroPos[1]-(mobile()?size[1]*.62:390),...size];
  }else{
   cameraTarget=[...cameraTargets[scene]];
   if(mobile())cameraTarget=scene===0?[370,28,500,285]:scene===finalScene?[stops[finalScene][0]-182.5,stops[finalScene][1]-mobileLandingHeight*.8,365,mobileLandingHeight]:[route[scene][0]-182.5,route[scene][1]-mobileLandingHeight*.75,365,mobileLandingHeight];
  }
- const ease=reducedMotion?1:1-Math.exp(-dt*3.2);camera=camera.map((v,i)=>v+(cameraTarget[i]-v)*ease);
+ const ease=1-Math.exp(-dt*3.2);camera=camera.map((v,i)=>v+(cameraTarget[i]-v)*ease);
  camera[0]=Math.min(heroPos[0]-camera[2]*.12,Math.max(heroPos[0]-camera[2]*.88,camera[0]));camera[1]=Math.min(heroPos[1]-camera[3]*.18,Math.max(heroPos[1]-camera[3]*.85,camera[1]));svg.setAttribute('viewBox',camera.join(' '));hero.setAttribute('transform',`translate(${heroPos[0]} ${heroPos[1]}) scale(1)`);
  hero.classList.toggle('walking',walking);if(svg.dataset.walking!==String(walking)){svg.dataset.walking=String(walking);refreshWriting();}gaitDistance+=walking?Math.min(distance,165*dt):0;const gait=Math.floor(gaitDistance/16)%8;if(walking&&gait!==lastWalkFrame){hero.querySelector('.walk-pose').setAttribute('viewBox',`${gait%4*443.5} ${Math.floor(gait/4)*443.5} 443.5 443.5`);lastWalkFrame=gait;}visitorFacing=facingDirection(old,heroPos,visitorFacing);hero.querySelector('.visitor-facing').setAttribute('transform',`scale(${visitorFacing} 1)`);if(!walking)walkVelocity=0;
  
