@@ -1,0 +1,4 @@
+- [Content before design](content-before-design.md) — settle questions/options before making Canva art for them
+- [Scale check](scale-check.md) — measure every new person/prop against the visitor before placing it
+- [No Canva](no-canva.md) — Canva AI quota is low; do art fixes locally
+- [Backend requirements](backend-requirements.md) — Worker to-do list: answers copy + code e-mail, code+email lookup, 72h, working-hours replyBy

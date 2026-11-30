@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6e8d2">
+<title>therapybridge</title>
+<!-- Yayına alırken kaldır: arama motorlarının siteyi görmesini engelliyor. -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="journey/style.css">
+</head>
+<body>
+
+<a class="skip" href="#intro">İçeriğe geç</a>
+<header class="header"><a class="brand" href="#intro" aria-label="therapybridge, başlangıç"><span class="brand-row"><img class="brand-mark" src="journey/assets/logo-variants/logo-1.png" alt="" width="50" height="18"><span class="brand-name">therapybridge</span></span><span class="brand-sub">terapiye başlamadan önce</span></a><nav aria-label="Ana gezinme"><button type="button" class="text-button" data-open-track>Yolculuğun</button><button class="text-button" data-dialog="about">Bu alan hakkında</button></nav></header>
+<main class="layout" id="journey">
+<aside class="visual" aria-label="Duraklar boyunca ilerleyen çizim"><div class="visual-top"><span class="small-label">&nbsp;</span><span class="scene-index" id="sceneCount">&nbsp;</span></div><div class="world-wrap"><svg id="world" viewBox="0 0 900 1460" role="img" aria-labelledby="worldTitle worldDesc"><title id="worldTitle">Kendine doğru bir yolculuk</title><desc id="worldDesc">Pastel renkli basamaklardan geçen bir kişi, her durakta başka insanlarla karşılaşıyor ve sonunda bir danışmanlık odasına ulaşıyor.</desc></svg></div><div class="visual-caption"><span class="caption-line" aria-hidden="true">-</span><p id="sceneCaption">İlk adımı buraya gelerek attın bile.</p><span class="compass" aria-hidden="true">✳</span></div><nav class="map-nav" aria-label="Yolculuk durakları"><a href="#intro" aria-label="Başlangıç" class="active"><span></span></a><a href="#room" aria-label="Birlikte"><span></span></a></nav></aside>
+<div class="story">
+<section class="intro" id="intro" data-scene="0"><div class="intro-top"><span class="small-label">SANA AİT BİR YOL HARİTASI</span></div><h1>Terapiye başlamadan önce <em>aklındaki soruları birlikte cevaplayalım.</em></h1><p class="intro-copy second">Araştırmalar, bizi terapiye başlamaktan alıkoyan şeyin çoğu zaman terapiye dair aklımızdaki düşünceler ve cevapsız kalan soru işaretleri olduğunu gösteriyor <span class="cite">(Andrade ve ark., 2014)</span>. Terapinin nasıl işlediğini en başta konuşmak ise sürecin yarıda kalma ihtimalini azaltıyor <span class="cite">(Swift, Penix ve Li, 2023)</span>.</p><button type="button" class="text-button read-more" aria-expanded="false">Devamını oku</button><a class="primary" href="#questions">Soruları birlikte cevaplayalım <svg class="button-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a><div class="intro-meta"><button type="button" class="meta-line" data-note="all" aria-haspopup="dialog"><span>Yaklaşık 5 dakika</span><i aria-hidden="true">·</i><span>Ücretsiz</span><i aria-hidden="true">·</i><span>Uzman değerlendirmesi</span><span class="meta-info" aria-hidden="true">i</span><span class="sr-only">Ayrıntıları göster</span></button></div><div class="intro-notes"><p class="intro-free" id="note-free">therapybridge, terapiye başlamadan önceki zorlukları azaltmayı amaçlayan ücretsiz ve gönüllü bir girişimdir.</p><p class="intro-free" id="note-readers">Yanıtlarını bir psikolog ya da psikolojik danışman okur ve sorularını sana özel olarak yanıtlar. E-posta adresin dışında hiçbir kişisel bilgi paylaşman gerekmez; yazdığın notlarda da adını ya da seni tanıtacak ayrıntıları vermene gerek yok.</p><p class="intro-warning" role="note"><strong>Bu bir acil durum hizmeti değildir.</strong> İntihar riski ya da kendine zarar verme düşüncen varsa lütfen hemen 112 Acil Çağrı Merkezi'ni ara.</p></div></section>
+<div id="questions"></div>
+<section class="room-section" id="room" data-scene="5"><div class="question-sheet">
+<div class="chapter-heading"><span class="chapter-number">05</span></div>
+<div class="delivery-ask">
+<h2 id="label-delivery">Yol haritanı almak için e-posta adresini paylaşır mısın?</h2>
+<p class="choice-help">Cevaplarını okuyup sana özel bir yol haritası hazırlayacağım ve e-postana göndereceğim.</p>
+
+<form class="delivery-panel" id="delivery-email" novalidate>
+<label class="follow-up-label" for="delivery-email-input">E-posta adresin</label>
+<input type="email" id="delivery-email-input" name="email" autocomplete="email" required maxlength="254" placeholder="ornek@eposta.com">
+<label class="consent"><input type="checkbox" name="consent" required><span>Yanıtlarımın yalnızca yol haritamı hazırlamak için işlenmesini kabul ediyorum.<button type="button" class="text-button" data-dialog="privacy">Aydınlatma metnini oku</button></span></label>
+<button type="submit" class="primary">Yol haritamı gönder <svg class="button-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+<p class="form-status" role="status" aria-live="polite"></p>
+
+</form>
+</div>
+
+<div class="delivery-done" hidden tabindex="-1">
+<h2>Başvurun alındı</h2>
+<p class="choice-help">Teşekkür ederim. Cevaplarını okuyup yol haritanı hazırlayacağım ve <strong class="done-email"></strong> adresine göndereceğim.</p>
+<div class="code-card">
+<div class="countdown">
+<span class="small-label">YOL HARİTANA KALAN SÜRE</span>
+<p class="countdown-time" translate="no">24:00:00</p>
+<p class="countdown-note">Tahmini hazır olma zamanı: <strong class="countdown-due"></strong>. Hafta sonları ve resmi tatiller süreye dahil değildir; bu günlerde süre bir sonraki iş gününe uzar.</p>
+</div>
+<div class="code-block">
+<span class="small-label">TAKİP KODUN</span>
+<p class="tracking-code" translate="no"></p>
+</div>
+<p>Kimi zaman gönderilen e-postalar spam klasörüne takılabilir ve göremeyebilirsin. Geri döndüğünde sayfanın üstündeki <strong>Yolculuğun</strong> bölümünden bu kodu ve e-posta adresini girerek de yol haritanı edinebilirsin.</p>
+<p>Yol haritan <strong class="code-hours">72</strong> saat boyunca saklı ve gizli kalır, ardından silinir. Bu kodu kimseyle paylaşma.</p>
+</div>
+</div>
+
+
+<button class="text-button restart">Yolun başına dön <span aria-hidden="true">↺</span></button>
+<footer class="site-footer">
+<div class="footer-brand">
+<span class="brand-row"><img class="brand-mark" src="journey/assets/logo-variants/logo-1.png" alt="" width="40" height="15"><span class="brand-name">therapybridge</span></span>
+<span class="brand-sub">terapiye başlamadan önce</span>
+<p class="footer-line">Her yolculuk kendine özgü. İlk adımı attığın için teşekkürler.</p>
+</div>
+<nav class="footer-links" aria-label="Alt bağlantılar">
+<button type="button" class="text-button" data-open-track>Yol haritanı al</button>
+<button type="button" class="text-button" data-dialog="about">Bu alan hakkında</button>
+<button type="button" class="text-button" data-dialog="privacy">Gizlilik ve aydınlatma metni</button>
+</nav>
+<p class="footer-care"><span class="footer-dot" aria-hidden="true"></span><span>Acil bir durumdaysan lütfen hemen <a href="tel:112">112</a>'yi ara.</span></p>
+<div class="footer-bottom"><span>© 2026 therapybridge</span><span>Ücretsiz ve gönüllü bir girişim</span></div>
+</footer>
+</div></section>
+</div></main>
+<div class="progress"><a class="bar-emergency" href="tel:112"><span class="bar-dot" aria-hidden="true"></span><span><span class="bar-long">therapybridge bir acil durum hizmeti değildir. </span><span class="bar-short">Acil durum hizmeti değildir. </span>Acil durumlar için <strong>112</strong>'yi arayın.</span></a><div class="progress-track"><span id="progressBar"></span></div></div>
+<dialog id="noteSheet" class="bottom-sheet" aria-labelledby="noteSheetTitle"><span class="sheet-handle" aria-hidden="true"></span><h2 id="noteSheetTitle"></h2><div class="sheet-text"></div><button type="button" class="primary sheet-done">Tamam</button></dialog>
+<dialog id="trackDialog" aria-labelledby="trackTitle"><button class="dialog-close" data-close-track aria-label="Pencereyi kapat">✕</button><span class="small-label">YOLCULUĞUN</span><h2 id="trackTitle">Yol haritanı al</h2>
+<p>Daha önce cevaplarını gönderdiysen, sana verilen takip kodunu ve e-posta adresini girerek yol haritanı burada görebilirsin. Yol haritan 72 saat boyunca saklı ve gizli kalır, ardından silinir.</p>
+<form class="track" id="track" novalidate>
+<label class="follow-up-label" for="track-code">Takip kodun</label>
+<input id="track-code" name="code" autocomplete="off" spellcheck="false" maxlength="32" placeholder="XXXX-XXXX-XXXX-XXXX" translate="no">
+<label class="follow-up-label" for="track-email">E-posta adresin</label>
+<input type="email" id="track-email" name="email" autocomplete="email" maxlength="254" placeholder="ornek@eposta.com">
+<button type="submit" class="primary">Yol haritamı göster <svg class="button-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+<p class="form-status" role="status" aria-live="polite"></p>
+<div class="reply-card" hidden><span class="small-label">YOL HARİTAN</span><div class="reply-text"></div></div>
+</form></dialog>
+<dialog id="infoDialog" aria-labelledby="dialogTitle"><button class="dialog-close" aria-label="Pencereyi kapat">✕</button><span class="small-label">therapybridge</span><h2 id="dialogTitle"></h2><div id="dialogBody"></div><button class="primary dialog-done">Yolculuğa dön <span aria-hidden="true">↙</span></button></dialog>
+<script src="journey/app.js" type="module"></script>
+</body>
+</html>

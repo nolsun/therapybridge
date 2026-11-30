@@ -1,0 +1,60 @@
+# therapybridge — proje notları
+
+Bu dosya, projeye başka bir bilgisayardan devam eden Claude oturumları için bağlam taşır.
+Kullanıcı bir psikolojik danışman; Türkçe konuşur, yanıtlar Türkçe olmalı.
+
+## Proje
+- Türkçe, statik bir site. Marka adı **therapybridge**, her zaman küçük harfle yazılır. Slogan: "terapiye başlamadan önce".
+- Sayfa kaydırmayla ilerleyen izometrik bir yolculuk. Ziyaretçi merdivenden iniyor; her sahanlıkta bir soru ve pastel boya tarzında bir sahne var.
+- Son durakta e-posta isteniyor. Ziyaretçi bir takip kodu alıyor ve 24 iş saatinden geriye sayan bir sayaç görüyor. Kod, "Yolculuğun" bölümünden kod ve e-posta ile tekrar sorgulanabiliyor.
+- Kurulum ya da build yok. `index.html` + `journey/*.js` (ES modülleri) + `journey/style.css`.
+
+## Çalıştırma
+```bash
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+Ardından http://localhost:8000 adresini açın. Ayar `.claude/launch.json` içinde (adı `truesupport`).
+
+**Demo modu:** yalnızca localhost'ta ve `meta[name="truesupport-api"]` yoksa açılır. Test bilgileri:
+- Kod: `TEST-2345-ABCD-WXYZ`
+- E-posta: `test@ornek.com`
+
+Bu değerler `journey/delivery.js` içinde tanımlı.
+
+## Dosyalar
+- `journey/app.js`
+  - SVG dünyası `mountWorld()` içinde çiziliyor.
+  - Soru akışı ve zorunlu soru kontrolü burada: `isAnswered`, `firstOpenScene`, `nudge` (karakter el sallar), `goToScene`, `scrollLimit`.
+  - Mobilde not paneli alttan açılıyor.
+- `journey/delivery.js`: gönderim, demo modu, takip kodu dialogu ve geri sayım.
+- `journey/workdays.js`: Türkiye saatiyle (UTC+3) iş saati hesabı.
+  - Hafta sonları ve resmî tatiller sayılmaz.
+  - Arife günleri ve 28 Ekim yalnızca 13:00'e kadar sayılır.
+  - Dini bayramlar 2026–2027 için girildi; 2028 henüz eklenmedi.
+- `journey/option-symbols.js`: seçenek ikonları ve balon standının yerleşimi.
+- `journey/assets/`:
+  - Karakter PNG'leri, `logo-variants/logo-1.png` (seçilen pastel logo), Nunito fontu.
+  - Ziyaretçi ölçeği: baş 13.7 birim, boy 81.7 birim (170 cm). Yeni figürleri buna göre ölçekleyin.
+- `worker/`: Cloudflare Worker backend için boş iskelet; backend ertelendi.
+
+## Çalışma kuralları (kullanıcının tercihleri)
+- Canva AI kullanılmayacak, çünkü kota doluyor. Görsel düzeltmeleri yerelde yapılacak: Pillow, SVG ya da CSS.
+- Tasarıma geçmeden önce içerik (sorular, seçenekler) netleştirilecek.
+- Sahte veri gösterilmeyecek; örneğin sahte bir "şu an çevrimiçi" sayacı kullanıcının isteğiyle kaldırıldı.
+- Hedeflenen stil şık ve minimal.
+- Arka planı yazmadan önce `.claude/memory/backend-requirements.md` dosyasına bakılacak. Önemli bir madde: başvurudan sonra yanıtların bir kopyası takip koduyla birlikte e-postayla gönderilecek.
+- Aydınlatma metni linki şimdilik yer tutucu.
+
+## Son durum (30 Kasım 2026)
+Tasarım tarafı büyük ölçüde tamam. Son yapılanlar:
+- Alt çubukta yalnızca ortalanmış 112 uyarısı var.
+- Bilgi satırı "Yaklaşık 5 dakika · Ücretsiz · Uzman değerlendirmesi ⓘ".
+- Alttan açılan paneller açık renkli ve sade.
+- Footer eklendi.
+
+Sıradakiler:
+- İstenirse genel minimalleştirme.
+- Masaüstündeki tekrar eden 112 kutusunun kaldırılması.
+- Cloudflare Worker backend.
+
+Ayrıntılı geçmiş `.claude/memory/` klasöründe.
