@@ -34,6 +34,16 @@ function answerField(question) {
 
 // Opens under a choice question once anything is chosen (question.followUp).
 const openedFollowUps=new Set();
+const NOTE_WHY='Yol haritanı sana göre hazırlamama yardımcı olur';
+// phones: an inviting card that opens the note sheet; once written it shows the note's start
+function noteOpener(written){
+  const pen='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19ZM14 7l3 3"/></svg>';
+  const go='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  const excerpt=written.replace(/\s+/g,' ').slice(0,140);   // the card trims it to one line
+  return `<span class="note-ico">${pen}</span><span class="note-copy">${written
+    ?`<span class="note-title">Notun eklendi</span><span class="note-sub">“${escapeText(excerpt)}” · düzenle</span>`
+    :`<span class="note-title">Birkaç cümleyle anlatır mısın?</span><span class="note-sub">Yol haritan sana göre şekillenir · <em>isteğe bağlı</em></span>`}</span><span class="note-go">${go}</span>`;
+}
 function followUpField(question){
   const f=question.followUp, chosen=answers.get(question.key)||[];
   if(!f||!chosen.length){if(f){openedFollowUps.delete(f.key);answers.delete(f.key);}return '';}
@@ -41,9 +51,10 @@ function followUpField(question){
   // on phones the field lives in a bottom sheet opened from a small pill (style.css)
   const written=String(answers.get(f.key)||'').trim();
   return `<div class="follow-up${enter?' follow-up-enter':''}">
-    <button type="button" class="follow-up-open${written?' has-note':''}" data-sheet-open aria-expanded="false"><span aria-hidden="true">✎</span> ${written?'Notun eklendi · düzenle':'Birkaç cümle ekle <em>isteğe bağlı</em>'}</button>
+    <button type="button" class="follow-up-open${written?' has-note':''}" data-sheet-open aria-expanded="false">${noteOpener(written)}</button>
     <div class="follow-up-sheet">
       <label class="follow-up-label" id="label-${f.key}" for="field-${f.key}">${f.title}</label>
+      <p class="follow-up-why">${NOTE_WHY}; istersen boş bırakabilirsin.</p>
       <textarea id="field-${f.key}" data-answer="${f.key}" data-writing="true" rows="4" maxlength="3000" placeholder="Kendi kelimelerinle…">${escapeText(answers.get(f.key))}</textarea>
       <button type="button" class="follow-up-done" data-sheet-close>Tamam</button>
     </div>
@@ -105,21 +116,27 @@ let touchY=0;addEventListener('touchstart',e=>{touchY=e.touches[0].clientY;},{pa
 addEventListener('touchmove',e=>{if(touchY-e.touches[0].clientY>0&&scrollY>=scrollLimit()-1){e.preventDefault();waveAtLimit();}},{passive:false});
 // anything else that moves the page (scrollbar, a long wheel flick) is held at the limit
 addEventListener('scroll',()=>{const limit=scrollLimit();if(scrollY>limit+1){scrollTo({top:limit,behavior:'instant'});waveAtLimit();}},{passive:true});
-// Phones: one short swipe moves a whole section. While the current section fits on the
-// screen the page doesn't follow the finger; a swipe of 14px or more goes to the next or
-// previous section (an open question still stops the visitor). Taller sections, fields,
-// dialogs and the note panel keep normal scrolling.
+// Phones: one short swipe moves a whole section. A swipe of 14px or more goes to the next or
+// previous section (an open question still stops the visitor). A section taller than the
+// screen scrolls normally inside, and pages only from its bottom (onwards) or top (back).
+// Fields, dialogs and the note panel keep normal scrolling.
 {let start=null,lockUntil=0;
  const snapPad=()=>parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
  const current=()=>{const line=snapPad()+12;let found=null;document.querySelectorAll('[data-scene]').forEach(sec=>{if(sec.getBoundingClientRect().top<=line)found=sec;});return found||sceneSection(0);};
  addEventListener('touchstart',e=>{start=null;
   if(innerWidth>900||e.touches.length>1||document.querySelector('dialog[open]')||e.target.closest('input,textarea,select,label,dialog,.bottom-sheet'))return;
   const sec=current(),r=sec.getBoundingClientRect(),pad=snapPad();
-  if(r.height>innerHeight-pad+2)return;                       // taller than the screen: scroll normally
-  start={y:e.touches[0].clientY,x:e.touches[0].clientX,scene:Number(sec.dataset.scene),sec};},{passive:true});
- addEventListener('touchmove',e=>{if(start&&e.cancelable)e.preventDefault();},{passive:false});
- addEventListener('touchend',e=>{if(!start)return;const t=e.changedTouches[0],dy=start.y-t.clientY,dx=start.x-t.clientX,from=start.scene,sec=start.sec;start=null;
-  if(Math.abs(dy)<14||Math.abs(dx)>Math.abs(dy)||Date.now()<lockUntil)return;
+  const fits=r.height<=innerHeight-pad+2;
+  const down=fits||r.bottom<=innerHeight+2, up=fits||r.top>=pad-2;   // allowed paging directions
+  if(!down&&!up)return;
+  start={y:e.touches[0].clientY,x:e.touches[0].clientX,scene:Number(sec.dataset.scene),sec,down,up,decided:fits};},{passive:true});
+ addEventListener('touchmove',e=>{if(!start)return;
+  if(!start.decided){const dy=start.y-e.touches[0].clientY;if(Math.abs(dy)<4)return;
+   if(dy>0?!start.down:!start.up){start=null;return;}               // scrolling inside the section
+   start.decided=true;}
+  if(e.cancelable)e.preventDefault();},{passive:false});
+ addEventListener('touchend',e=>{if(!start)return;const t=e.changedTouches[0],dy=start.y-t.clientY,dx=start.x-t.clientX,from=start.scene,sec=start.sec,start_down=start.down,start_up=start.up;start=null;
+  if(Math.abs(dy)<14||Math.abs(dx)>Math.abs(dy)||Date.now()<lockUntil||(dy>0?!start_down:!start_up))return;
   lockUntil=Date.now()+650;
   // half scrolled past (coming back up from the free-scrolling room): first back to its own start
   if(dy<0&&sec.getBoundingClientRect().top<snapPad()-20)sec.scrollIntoView({behavior:scrollMode()});
@@ -142,7 +159,7 @@ questionRoot.addEventListener('input',e=>{if(e.target.dataset.answer){answers.se
 questionRoot.addEventListener('change',e=>{if(e.target.dataset.answer){answers.set(e.target.dataset.answer,e.target.value);updateSummary();}});
 // phone bottom sheet for the follow-up note
 function closeSheet(box){if(!box?.classList.contains('open'))return;box.classList.remove('open');const b=box.querySelector('[data-sheet-open]'),t=box.querySelector('textarea');b.setAttribute('aria-expanded','false');
- const has=t.value.trim();b.classList.toggle('has-note',!!has);if(has)b.innerHTML='<span aria-hidden="true">✎</span> Notun eklendi · düzenle';b.focus({preventScroll:true});}
+ const has=t.value.trim();b.classList.toggle('has-note',!!has);b.innerHTML=noteOpener(has);b.focus({preventScroll:true});}
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet(document.querySelector('.follow-up.open'));});
 questionRoot.addEventListener('click',e=>{
  const opener=e.target.closest('[data-sheet-open]');if(opener){const box=opener.closest('.follow-up');box.classList.add('open');opener.setAttribute('aria-expanded','true');setTimeout(()=>box.querySelector('textarea').focus({preventScroll:true}),260);return;}
