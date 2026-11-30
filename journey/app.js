@@ -235,16 +235,6 @@ const benchX0=stops[0][0]+BENCH.at[0]-BENCH.feet[0]*BENCH.k,benchY0=stops[0][1]+
 const benchScene=el('g',{class:'entrance-bench','data-stage':'start','data-activity':'resting','data-always':'true'},decorLayer);
 el('ellipse',{cx:stops[0][0]+BENCH.at[0],cy:stops[0][1]+BENCH.at[1]+1,rx:BENCH.size[0]*BENCH.k*.42,ry:5,fill:'#6f7164',opacity:'.12'},benchScene);
 for(const name of ['bench-empty','bench-sitting'])el('image',{class:name,href:new URL(`./assets/symbols/${name}.png`,import.meta.url).href,x:benchX0,y:benchY0,width:BENCH.size[0]*BENCH.k,height:BENCH.size[1]*BENCH.k},benchScene);
-// a small wooden sign beside the bench (~95 cm tall, CM scale): "ücretsiz · gönüllü"; tapping it opens that note
-{const sx=stops[0][0]+BENCH.at[0]-46,sy=stops[0][1]+BENCH.at[1]+4,post=95*81.7/170,sign=el('g',{class:'bench-sign',filter:'url(#pencil)',role:'button',tabindex:'0','aria-label':'Ücretsiz ve gönüllü: açıklamayı aç'},benchScene);
- el('ellipse',{cx:sx,cy:sy+1,rx:9,ry:2.6,fill:'#6f7164',opacity:'.12'},sign);
- el('path',{d:`M${sx-1.4},${sy} V${sy-post+6} M${sx+1.4},${sy} V${sy-post+6}`,stroke:'#7a5a3c','stroke-width':1.6,'stroke-linecap':'round'},sign);
- el('path',{d:`M${sx-25},${sy-post-12} L${sx+25},${sy-post-15} L${sx+25},${sy-post+5} L${sx-25},${sy-post+8} Z`,fill:'#d8b27f',stroke:'#7a5a3c','stroke-width':1.1,'stroke-linejoin':'round'},sign);
- el('path',{d:`M${sx-21},${sy-post-4} L${sx+21},${sy-post-6.5}`,stroke:'#c79b66','stroke-width':.6},sign);
- const t=el('text',{x:sx,y:sy-post-0.6,'text-anchor':'middle','font-family':'Georgia,serif','font-size':6.6,'font-style':'italic',fill:'#4f3a26',transform:`rotate(-3.4 ${sx} ${sy-post})`},sign);t.textContent='ücretsiz · gönüllü';
- const open=()=>dispatchEvent(new CustomEvent('open-note',{detail:'note-free'}));
- sign.addEventListener('click',e=>{e.stopPropagation();open();},{signal:controller.signal});
- sign.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}},{signal:controller.signal});}
 const hero=visitor(...stops[0]);
 const heroHalo=el('ellipse',{cx:0,cy:1,rx:21,ry:9,fill:'none',stroke:'#ad7474','stroke-width':'.8',opacity:'.5'},null);hero.prepend(heroHalo);
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
