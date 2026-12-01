@@ -17,9 +17,9 @@ export const optionWalls = {
     // h is set so the seated visitor's head matches the standing one (13.7 units);
     // flip mirrors the drawing so the visitor sits facing the wall.
     desk: {x: -38, y: 14, h: 68, flip: true},
-    // on a right-hand landing (therapybridge/doctors) the desk stands by the wall's back half,
-    // leaving the front corner to the chatting group
-    deskRight: {x: 30, y: -18},
+    // on a right-hand landing (only therapybridge/doctors stop 2) there is no desk: the visitor
+    // just stands by the wall (user's choice)
+    deskRight: null,
   },
 };
 
@@ -177,7 +177,7 @@ export function symbolMarkup(stageId, question, side = 'left') {
     </g>`;
   }).join('');
 
-  const desk = wall.desk && right ? {...wall, desk: {...wall.desk, x: -wall.desk.x, flip: !wall.desk.flip, ...wall.deskRight}} : wall;
+  const desk = right ? (wall.deskRight ? {...wall, desk: {...wall.desk, x: -wall.desk.x, flip: !wall.desk.flip, ...wall.deskRight}} : {...wall, desk: null}) : wall;
   return `<g class="option-symbols" data-question="${wall.question}">${shell}${pictures}${deskMarkup(stageId, desk)}</g>`;
 }
 

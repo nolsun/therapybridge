@@ -64,7 +64,7 @@ Bu değerler `journey/delivery.js` içinde tanımlı.
   - 1. durak: asistanlık seçilirse ziyaretçi askıdaki önlüğü giyer.
   - 1. durakta kalabalık yok; yalnızca ziyaretçi, masa ve portmanto var (`doctorsLayouts.period.group = null`).
   - 1. durak: asistanlık seçilince önlük giyiliyor ve yolculuk boyunca önlüklü kalınıyor (`#world.coated`).
-  - 2. durak: tablo duvarı sahanlığın arka kenarına yaslı (sağdaki sahanlıklarda ayna). Masa duvarın önünde, hekimler ön köşede. Seçim sembolleri geometrik (daire, üçgen, kare, eşkenar dörtgen, altıgen, kemer); tablolarda da aynı şekiller var (`question-plan.js` → `geo-*`).
+  - 2. durak: tablo duvarı sahanlığın arka kenarına yaslı (sağdaki sahanlıklarda ayna). Masa yok; ziyaretçi seçim yapınca bir şey yapmıyor (kullanıcının isteği). Hekimler sahanlığın içinde, ön tarafta. Seçim sembolleri geometrik (daire, üçgen, kare, eşkenar dörtgen, altıgen, kemer); tablolarda da aynı şekiller var (`question-plan.js` → `geo-*`).
   - Sahneler etkileşimli; seçimler sahneyi değiştirir.
   - Ölçek (kullanıcının kuralı, eklenecek her yeni karakter ve eşya için): Bir kişinin farklı hâlleri (oturan, önlüklü) ayakta duran ziyaretçiyle aynı kafa boyunda olmalı (13,7 birim). Eşyalar gerçek boyutlarına göre ölçeklenir (170 cm = 81,7 birim; portmanto yaklaşık 2 m). Kullanıcı "oturunca boyu küçülüyor" diye uyardı.
 
