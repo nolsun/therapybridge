@@ -266,7 +266,10 @@ const crowdGroups=stages.map(({id},index)=>{
  const layout=landingLayouts[id]||landingLayouts.default,art=layout.art||crowdGroupOrder[index%crowdGroupOrder.length];
  const group=el('g',{transform:`translate(${x} ${y})`,'data-crowd':id},crowdLayer);
  if(!layout.group)return {group,members:[],stage:index+1};   // a landing without a crowd (doctors stop 1)
- const h=crowdGroupHeight[art]||88,w=h*crowdGroupArt[art],cx=mirror*Math.min(layout.group[0],112-w/2),cy=layout.group[1]; // wide groups stay on the floor
+ const h=crowdGroupHeight[art]||88,w=h*crowdGroupArt[art],cy=layout.group[1];
+ // everyone's feet stay on the landing: the floor is the diamond |x|/125+|y|/59 <= 1 (landing 250x118),
+ // with a 10-unit margin, so at depth cy the group's outer edge may reach this far from the centre
+ const reach=Math.min(112,125*(1-Math.abs(cy)/59)-10),cx=mirror*Math.max(-(reach-w/2),Math.min(layout.group[0],reach-w/2));
  el('ellipse',{cx,cy:cy+1,rx:w*.46,ry:5,fill:'#6f7164',opacity:'.12'},group);
  el('image',{href:new URL(`./assets/symbols/${art}.png`,import.meta.url).href,x:cx-w/2,y:cy-h,width:w,height:h,
   ...(mirror<0?{transform:`translate(${2*cx} 0) scale(-1 1)`}:{})},group);
