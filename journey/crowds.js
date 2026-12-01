@@ -25,7 +25,9 @@ export const landingCrowds = {
 // Chatting groups drawn as one picture each (assets/symbols/group-*.png), width/height.
 // Drawn so the people average the visitor's height: the tallest person is 88 units.
 export const crowdGroupArt = {'group-2a': 112 / 135, 'group-2b': 120 / 134, 'group-3': 143 / 134, 'group-4': 151 / 121,
-  'group-2a-books': 112 / 135, 'group-3-balloons': 147 / 143, 'group-2a-rainbow': 112 / 136, 'cafe-couple': 147 / 133};
+  'group-2a-books': 112 / 135, 'group-3-balloons': 147 / 143, 'group-2a-rainbow': 112 / 136, 'cafe-couple': 147 / 133,
+  // therapybridge/doctors (Canva, cropped to the people)
+  'doctors-group-3': 174 / 184};
 // picture height in units where it differs from 88 (balloons above the heads make it taller);
 // measured so the people match the plain versions
 // (measure-people.py: people's average height = the visitor's 81.7 units)
@@ -38,7 +40,7 @@ export const crowdGroupOrder = ['group-3', 'group-2a'];   // neighbouring landin
 // the side away from the stairs, mirrored on landings right of the path. The group stands
 // in the corner between the two stairs, clear of the visitor's path; the plant on the outer
 // side. art picks a group picture (otherwise they take turns in crowdGroupOrder).
-export const landingLayouts = {
+const baseLayouts = {
   default: {plant: [-62, 10], group: [72, 4]},
   today: {plant: [-84, 12], group: [72, 4], art: 'group-3'},     // wall and desk on the outer side
   knowing: {plant: [-50, 24], group: [72, 4], art: 'group-2a-rainbow'},    // bookcase on the outer back edge; they hold books
@@ -48,6 +50,15 @@ export const landingLayouts = {
   referral: {plant: null, group: [72, 4], art: 'cafe-couple'},
   period: {plant: null, group: [72, 4]},                                 // doctors: the TUS desk (option-symbols.js) stands on the outer side          // café: counter outer back, the visitor's table in the middle
 };
+
+// therapybridge/doctors (<html data-variant="doctors">): the same landings with doctors in the groups.
+const doctorsLayouts = {
+  // here the wall landing is a right-hand one, and the wall is not mirrored: the group moves to the free side
+  today: {art: 'doctors-group-3', group: [-72, 4], plant: null},
+};
+const isDoctors = globalThis.document?.documentElement.dataset.variant === 'doctors';
+export const landingLayouts = Object.fromEntries(Object.entries(baseLayouts).map(([id, layout]) =>
+  [id, isDoctors && doctorsLayouts[id] ? {...layout, ...doctorsLayouts[id]} : layout]));
 
 // Figures that look toward the left in the unmirrored atlas.
 // The redrawn set (assets/new-people) all face right, like the walker.
