@@ -606,10 +606,11 @@ html.free-scroll{scroll-snap-type:none}
 /* therapybridge/doctors stop 1: TUS -> the visitor sits at the desk; asistanlık -> takes the coat */
 .prop-scene .prop-base,.prop-scene .prop-alt{transition:opacity .4s ease}
 .prop-scene .prop-alt{opacity:0}
-#world.studying .tus-desk .prop-alt,#world.coat .coat-rack .prop-alt{opacity:1}
-#world.studying .tus-desk .prop-base,#world.coat .coat-rack .prop-base{opacity:0}
+#world.studying .tus-desk .prop-alt,#world.coated .coat-rack .prop-alt{opacity:1}
+#world.studying .tus-desk .prop-base,#world.coated .coat-rack .prop-base{opacity:0}
 #world.studying .main-person{opacity:0}
 .main-person .coat-pose{opacity:0;transition:opacity .4s ease}
-#world.coat .main-person .coat-pose{opacity:1}
-#world.coat .main-person .idle-pose{opacity:0}
+#world.coated .main-person .coat-pose{opacity:1}
+#world.coated .main-person .idle-pose{opacity:0}
+#world.coated.reading .main-person .coat-pose{opacity:0}
 .walking .coat-pose{display:none}

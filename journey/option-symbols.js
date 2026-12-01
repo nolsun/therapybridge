@@ -81,8 +81,8 @@ export const optionProps = {
     {cls: 'tus-desk', art: 'tus-desk', alt: 'tus-desk-seated', size: [200, 200], h: 88, foot: [100, 190], at: [-64, 8], flip: true, activities: {0: 'studying'}},
     // coat stand with a white coat (Canva, 112x199; drawn part 191 px = ~200 cm = 96 units) on the back edge.
     // An asistanlık option -> the coat comes off the hook and the visitor wears it.
-    // TODO: when coat-rack-empty.png and ../visitor-coat.png exist, add  alt: 'coat-rack-empty', activities: {1: 'coat', 2: 'coat'}
-    {cls: 'coat-rack', art: 'coat-rack', size: [112, 199], h: 100, foot: [56, 193], at: [-22, -36]},
+    // the empty stand (coat-rack-empty.png) shows while the visitor wears the coat (#world.coated)
+    {cls: 'coat-rack', art: 'coat-rack', alt: 'coat-rack-empty', size: [112, 199], h: 100, foot: [56, 193], at: [-22, -36]},
   ]},
 };
 

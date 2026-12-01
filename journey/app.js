@@ -183,7 +183,9 @@ function refreshWriting(){const svg=document.querySelector('#world'),active=new 
   if(el.dataset.optionActivities){const map=JSON.parse(el.dataset.optionActivities);for(const o of chosen)if(map[o])active.add(map[o]);}
   else if(el.dataset.always==='true'||chosen.length)active.add(el.dataset.activity);
   if(el.dataset.joinOption!==undefined&&chosen.includes(Number(el.dataset.joinOption)))active.add('joined');}
- for(const a of ['writing','reading','resting','sitting','cafe','joined','studying','coat'])svg.classList.toggle(a,active.has(a));if(!active.has('writing'))svg.classList.remove('typing');}
+ for(const a of ['writing','reading','resting','sitting','cafe','joined','studying'])svg.classList.toggle(a,active.has(a));
+ // the coat stays on after stop 1 (doctors: period options 1 and 2 are the asistanlık years)
+ svg.classList.toggle('coated',document.documentElement.dataset.variant==='doctors'&&(answers.get('period')||[]).some(o=>o===1||o===2));if(!active.has('writing'))svg.classList.remove('typing');}
 function updateSummary(){syncSymbols(answers,symbolPreview);refreshWriting();const root=document.querySelector('#summary');if(!root)return;root.innerHTML='<span class="small-label">YOLCULUĞUNDAN YANINDA KALANLAR</span>';const dl=document.createElement('dl');for(const s of activeStages){const q=s.question,a=answers.get(q.key);if(!a||Array.isArray(a)&&!a.length)continue;const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=q.title;dd.textContent=q.options?a.map(i=>q.options[i]).join(' · '):a;dl.append(dt,dd);
  const f=q.followUp,more=f&&answers.get(f.key);if(more){const fdt=document.createElement('dt'),fdd=document.createElement('dd');fdt.textContent=f.title;fdd.textContent=more;dl.append(fdt,fdd);}}
  if(dl.children.length)root.append(dl);else{const p=document.createElement('p');p.textContent='Seçtiğin cevaplar burada küçük bir not olarak birikecek.';root.append(p);}document.querySelector('#answerCount').textContent=`${answers.size} yanıt`;}
@@ -235,8 +237,9 @@ function visitor(x,y){
  el('image',{href:new URL('./assets/visitor-wave.png',import.meta.url).href,x:-34,y:-90.5,width:68,height:102.3,class:'wave-pose'},facing);
  // reading pose: sized so the head matches the idle pose, feet on the same spot
  el('image',{href:new URL('./assets/visitor-reading.png',import.meta.url).href,x:-15.7,y:-85.8,width:31.4,height:85.6,class:'reading-pose'},facing);
- // therapybridge/doctors: the visitor in the white coat from the coat stand (visitor-coat.png, still to be drawn)
- if(false&&document.documentElement.dataset.variant==='doctors')el('image',{href:new URL('./assets/visitor-coat.png',import.meta.url).href,x:-34,y:-91,width:68,height:102,class:'coat-pose'},facing);
+ // therapybridge/doctors: once an asistanlık option is chosen the visitor wears the white coat from
+ // the coat stand for the rest of the journey (visitor-coat.png, Canva 133x200: body 163 px = 81.5 units)
+ if(document.documentElement.dataset.variant==='doctors')el('image',{href:new URL('./assets/visitor-coat.png',import.meta.url).href,x:-33.3,y:-91,width:66.5,height:100,class:'coat-pose'},facing);
  const crop=el('svg',{x:-43,y:-84,width:86,height:86,viewBox:'0 0 443.5 443.5',overflow:'hidden',class:'walk-pose'},facing);
  el('image',{href:new URL('./assets/walker-pastel.png',import.meta.url).href,width:1774,height:887},crop);
  return g;
