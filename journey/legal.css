@@ -1,0 +1,24 @@
+/* Aydınlatma ve açık rıza metinleri: sade, okunaklı, yazdırılabilir */
+@font-face{font-family:'Nunito';font-style:normal;font-weight:200 1000;font-display:swap;src:url(assets/fonts/nunito-latin-ext.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:200 1000;font-display:swap;src:url(assets/fonts/nunito-latin.woff2) format('woff2')}
+:root{--paper:#f6e8d2;--ink:#253544;--muted:#716a61;--line:#d9c7b1;--card:#fffaf1;--rose:#b9797d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 'Avenir Next',Avenir,'Segoe UI',sans-serif}
+main{max-width:720px;margin:0 auto;padding:28px 20px 80px}
+.brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);font:600 20px 'Nunito',ui-rounded,sans-serif;margin-bottom:34px}
+.brand img{width:40px;height:auto}
+h1{font:normal clamp(28px,6vw,40px)/1.15 Georgia,serif;letter-spacing:-.5px;margin:0 0 10px}
+.meta{color:var(--muted);font-size:13px;margin:0 0 28px}
+.lead{font-size:17px;margin:0 0 26px}
+h2{font:normal 22px/1.3 Georgia,serif;margin:38px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+p,li{margin:0 0 12px}
+ul{padding-left:20px}
+table{width:100%;border-collapse:collapse;margin:8px 0 16px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border:1px solid var(--line)}
+th{background:var(--card);font-weight:600}
+.box{border:1px solid var(--line);background:var(--card);padding:16px 18px;margin:18px 0}
+.fill{background:#f3dcd8;color:#7a3f3f;padding:1px 5px;border-radius:3px;font-style:normal}
+.back{display:inline-block;margin-top:34px;color:var(--ink)}
+a{color:var(--ink)}
+@media (max-width:560px){table,thead,tbody,tr,th,td{display:block}th{border-bottom:0}td{border-top:0}}
+@media print{body{background:#fff}.back{display:none}.fill{background:none;border:1px dashed #999}}
