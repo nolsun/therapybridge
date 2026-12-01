@@ -45,7 +45,8 @@ export const landingLayouts = {
   barriers: {plant: null, group: [72, 4], art: 'group-3-balloons',       // balloon stand fills the outer side; they hold balloons
     // a dog (~70 cm)
     extras: [{art: 'dog', at: [46, 30], h: 34, aspect: 115 / 132, foot: 53 / 115}]},
-  referral: {plant: null, group: [72, 4], art: 'cafe-couple'},          // café: counter outer back, the visitor's table in the middle
+  referral: {plant: null, group: [72, 4], art: 'cafe-couple'},
+  period: {plant: null, group: [72, 4]},                                 // doctors: the TUS desk (option-symbols.js) stands on the outer side          // café: counter outer back, the visitor's table in the middle
 };
 
 // Figures that look toward the left in the unmirrored atlas.

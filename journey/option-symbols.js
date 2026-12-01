@@ -69,6 +69,24 @@ export const optionCafe = {
   },
 };
 
+// A single drawn object on a landing (therapybridge/doctors), standing on the outer side.
+// size: picture in px; h: picture height in world units; foot: where it meets the floor (px).
+// tus-desk.png (Canva, 200x200): desk ~75 cm, with books and lamp ~120 cm -> ~74 units for 200 px.
+export const optionProps = {
+  period: {art: 'tus-desk', size: [200, 200], h: 74, foot: [100, 190], at: [-64, 8]},
+};
+
+function propMarkup(stageId, {art, size, h, foot, at}, side) {
+  const dir = side === 'right' ? -1 : 1, k = h / size[1], w = size[0] * k;
+  const fx = at[0] * dir, fy = at[1];
+  const x0 = fx - (dir > 0 ? foot[0] : size[0] - foot[0]) * k, y0 = fy - foot[1] * k;
+  const flip = dir < 0 ? ` transform="translate(${+(2 * x0 + w).toFixed(2)} 0) scale(-1 1)"` : '';
+  return `<g class="prop-scene" data-stage="${stageId}">
+    <ellipse cx="${+fx.toFixed(1)}" cy="${fy + 1}" rx="${+(w * .42).toFixed(1)}" ry="7" fill="#6f7164" opacity=".12"/>
+    <image href="${asset(art)}" x="${+x0.toFixed(2)}" y="${+y0.toFixed(2)}" width="${+w.toFixed(2)}" height="${+h.toFixed(2)}"${flip}/>
+  </g>`;
+}
+
 function cafeMarkup(stageId, {question, joinOption, counter, table}, side) {
   const dir = side === 'right' ? -1 : 1;              // counter drawn for a left landing; mirrored on the right
   const cw = counter.size[0] * counter.k, ch = counter.size[1] * counter.k;
@@ -92,6 +110,7 @@ function cafeMarkup(stageId, {question, joinOption, counter, table}, side) {
 }
 
 export function symbolMarkup(stageId, question, side = 'left') {
+  if (optionProps[stageId]) return propMarkup(stageId, optionProps[stageId], side);
   if (optionCafe[stageId]) return cafeMarkup(stageId, optionCafe[stageId], side);
   if (optionShelves[stageId]) return bookcaseMarkup(stageId, optionShelves[stageId], side);
   if (optionBalloons[stageId]) return balloonsMarkup(stageId, optionBalloons[stageId], question, side);
