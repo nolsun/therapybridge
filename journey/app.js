@@ -243,6 +243,8 @@ function visitor(x,y){
  if(document.documentElement.dataset.variant==='doctors')el('image',{href:new URL('./assets/visitor-coat.png',import.meta.url).href,x:-35.6,y:-98.8,width:71.8,height:108,class:'coat-pose'},facing);
  const crop=el('svg',{x:-43,y:-84,width:86,height:86,viewBox:'0 0 443.5 443.5',overflow:'hidden',class:'walk-pose'},facing);
  el('image',{href:new URL('./assets/walker-pastel.png',import.meta.url).href,width:1774,height:887},crop);
+ // doctors: the same walk in the white coat (walker-coat.png, Canva, frames aligned to the original grid)
+ if(document.documentElement.dataset.variant==='doctors')el('image',{href:new URL('./assets/walker-coat.png',import.meta.url).href,width:1774,height:887,class:'coat-walk'},crop);
  return g;
 }
 // A quiet entrance, with a hand-drawn open doorway.

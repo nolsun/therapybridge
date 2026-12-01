@@ -614,3 +614,6 @@ html.free-scroll{scroll-snap-type:none}
 #world.coated .main-person .idle-pose{opacity:0}
 #world.coated.reading .main-person .coat-pose{opacity:0}
 .walking .coat-pose{display:none}
+/* doctors: the coat stays on while walking */
+.walk-pose .coat-walk{opacity:0}
+#world.coated .walk-pose .coat-walk{opacity:1}
