@@ -262,6 +262,7 @@ const crowdGroups=stages.map(({id},index)=>{
  const [x,y]=stops[index+1],mirror=x>445?-1:1;
  const layout=landingLayouts[id]||landingLayouts.default,art=layout.art||crowdGroupOrder[index%crowdGroupOrder.length];
  const group=el('g',{transform:`translate(${x} ${y})`,'data-crowd':id},crowdLayer);
+ if(!layout.group)return {group,members:[],stage:index+1};   // a landing without a crowd (doctors stop 1)
  const h=crowdGroupHeight[art]||88,w=h*crowdGroupArt[art],cx=mirror*Math.min(layout.group[0],112-w/2),cy=layout.group[1]; // wide groups stay on the floor
  el('ellipse',{cx,cy:cy+1,rx:w*.46,ry:5,fill:'#6f7164',opacity:'.12'},group);
  el('image',{href:new URL(`./assets/symbols/${art}.png`,import.meta.url).href,x:cx-w/2,y:cy-h,width:w,height:h,
