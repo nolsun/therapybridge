@@ -603,3 +603,13 @@ html.free-scroll{scroll-snap-type:none}
 #infoDialog .letter-close{font:italic 15px/1.7 var(--serif);color:#7b6a60}
 #infoDialog .letter-sign{text-align:right;margin-top:18px;font-size:13px;color:var(--muted)}
 #infoDialog .letter-sign span{display:block;font:italic 22px/1.3 var(--serif);color:var(--ink);margin-top:2px}
+/* therapybridge/doctors stop 1: TUS -> the visitor sits at the desk; asistanlık -> takes the coat */
+.prop-scene .prop-base,.prop-scene .prop-alt{transition:opacity .4s ease}
+.prop-scene .prop-alt{opacity:0}
+#world.studying .tus-desk .prop-alt,#world.coat .coat-rack .prop-alt{opacity:1}
+#world.studying .tus-desk .prop-base,#world.coat .coat-rack .prop-base{opacity:0}
+#world.studying .main-person{opacity:0}
+.main-person .coat-pose{opacity:0;transition:opacity .4s ease}
+#world.coat .main-person .coat-pose{opacity:1}
+#world.coat .main-person .idle-pose{opacity:0}
+.walking .coat-pose{display:none}

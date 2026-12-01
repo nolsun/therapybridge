@@ -69,22 +69,39 @@ export const optionCafe = {
   },
 };
 
-// A single drawn object on a landing (therapybridge/doctors), standing on the outer side.
-// size: picture in px; h: picture height in world units; foot: where it meets the floor (px).
-// tus-desk.png (Canva, 200x200): desk ~75 cm, with books and lamp ~120 cm -> ~74 units for 200 px.
+// Drawn objects on a landing (therapybridge/doctors), each with an optional second picture
+// shown while a chosen option sets its activity (data-option-activities, see refreshWriting).
+// size: picture in px; h: picture height in world units; foot: where it meets the floor (px);
+// at: landing position for a left-hand landing (mirrored on the right); flip: draw mirrored.
 export const optionProps = {
-  period: {art: 'tus-desk', size: [200, 200], h: 74, foot: [100, 190], at: [-64, 8]},
+  period: {question: 'period', items: [
+    // TUS desk (Canva, 200x200): desk ~75 cm, with books and lamp ~120 cm -> ~74 units.
+    // Mirrored so the chair faces into the landing (user's choice). TUS -> the visitor sits and studies.
+    {cls: 'tus-desk', art: 'tus-desk', alt: 'tus-desk-seated', size: [200, 200], h: 74, foot: [100, 190], at: [-64, 8], flip: true, activities: {0: 'studying'}},
+    // coat stand with a white coat (Canva, 112x199, ~190 cm -> 88 units) on the back edge.
+    // An asistanlık option -> the coat comes off the hook and the visitor wears it.
+    // TODO: when coat-rack-empty.png and ../visitor-coat.png exist, add  alt: 'coat-rack-empty', activities: {1: 'coat', 2: 'coat'}
+    {cls: 'coat-rack', art: 'coat-rack', size: [112, 199], h: 88, foot: [56, 193], at: [-22, -36]},
+  ]},
 };
 
-function propMarkup(stageId, {art, size, h, foot, at}, side) {
+function propItem(stageId, question, {cls, art, alt, size, h, foot, at, flip: mirrored = false, activities}, side) {
   const dir = side === 'right' ? -1 : 1, k = h / size[1], w = size[0] * k;
-  const fx = at[0] * dir, fy = at[1];
-  const x0 = fx - (dir > 0 ? foot[0] : size[0] - foot[0]) * k, y0 = fy - foot[1] * k;
-  const flip = dir < 0 ? ` transform="translate(${+(2 * x0 + w).toFixed(2)} 0) scale(-1 1)"` : '';
-  return `<g class="prop-scene" data-stage="${stageId}">
-    <ellipse cx="${+fx.toFixed(1)}" cy="${fy + 1}" rx="${+(w * .42).toFixed(1)}" ry="7" fill="#6f7164" opacity=".12"/>
-    <image href="${asset(art)}" x="${+x0.toFixed(2)}" y="${+y0.toFixed(2)}" width="${+w.toFixed(2)}" height="${+h.toFixed(2)}"${flip}/>
+  const fx = at[0] * dir, fy = at[1], m = mirrored ? -dir : dir;   // m < 0: draw mirrored
+  const x0 = fx - (m > 0 ? foot[0] : size[0] - foot[0]) * k, y0 = fy - foot[1] * k;
+  const flip = m < 0 ? ` transform="translate(${+(2 * x0 + w).toFixed(2)} 0) scale(-1 1)"` : '';
+  const box = `x="${+x0.toFixed(2)}" y="${+y0.toFixed(2)}" width="${+w.toFixed(2)}" height="${+h.toFixed(2)}"${flip}`;
+  const acts = activities ? ` data-activity="${Object.values(activities)[0]}" data-option-activities='${JSON.stringify(activities)}'` : '';
+  return `<g class="prop-scene ${cls}" data-stage="${stageId}" data-question="${question}"${acts}>
+    <ellipse cx="${+fx.toFixed(1)}" cy="${fy + 1}" rx="${+(w * .42).toFixed(1)}" ry="6" fill="#6f7164" opacity=".12"/>
+    <image class="prop-base" href="${asset(art)}" ${box}/>${alt ? `
+    <image class="prop-alt" href="${asset(alt)}" ${box}/>` : ''}
   </g>`;
+}
+
+function propMarkup(stageId, {question, items}, side) {
+  // back items first so the nearer ones are drawn over them
+  return [...items].sort((a, b) => a.at[1] - b.at[1]).map(item => propItem(stageId, question, item, side)).join('');
 }
 
 function cafeMarkup(stageId, {question, joinOption, counter, table}, side) {

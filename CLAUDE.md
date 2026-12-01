@@ -56,6 +56,13 @@ Bu değerler `journey/delivery.js` içinde tanımlı.
   6. E-posta
 - Sahneler ana siteninkilerle aynı (stage id'leri today, knowing, barriers, referral). "period" durağı şimdilik genel sahneyi kullanıyor; hekimlere özel sahneler sonra konuşulacak.
 - Arka plan ve KVKK metinleri ortak. Başvuru `variant: 'doctors'` ile geliyor ve yönetim sayfasında "Hekim" etiketiyle görünüyor.
+- Tasarım notları (kullanıcının istekleri):
+  - Sahneler Canva'da, tek tek ve her tarif onaylanarak üretiliyor (1 Aralık'ta kullanıcı onayladı). Hak biterse yenilenmesi beklenir.
+  - Ziyaretçi gündelik kıyafetiyle kalıyor. Kalabalıklar önlüklü ya da formalı hekimler (`crowds.js` → `doctorsLayouts`).
+  - 1. durak: TUS masasının sırtı duvara dönük olmamalı.
+  - 1. durak: TUS seçilirse ziyaretçi masaya oturur.
+  - 1. durak: asistanlık seçilirse ziyaretçi askıdaki önlüğü giyer.
+  - Sahneler etkileşimli; seçimler sahneyi değiştirir.
 
 ## Çalışma kuralları (kullanıcının tercihleri)
 - Canva AI kullanılmayacak, çünkü kota doluyor. Görsel düzeltmeleri yerelde yapılacak: Pillow, SVG ya da CSS.
