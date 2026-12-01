@@ -63,6 +63,7 @@ Bu değerler `journey/delivery.js` içinde tanımlı.
   - 1. durak: TUS seçilirse ziyaretçi masaya oturur.
   - 1. durak: asistanlık seçilirse ziyaretçi askıdaki önlüğü giyer.
   - Sahneler etkileşimli; seçimler sahneyi değiştirir.
+  - Ölçek: Bir kişinin farklı hâlleri (oturan, önlüklü) ayakta duran ziyaretçiyle aynı kafa boyunda olmalı (13,7 birim). Eşyalar gerçek boyutlarına göre ölçeklenir (170 cm = 81,7 birim; portmanto yaklaşık 2 m). Kullanıcı "oturunca boyu küçülüyor" diye uyardı.
 
 ## Çalışma kuralları (kullanıcının tercihleri)
 - Canva AI kullanılmayacak, çünkü kota doluyor. Görsel düzeltmeleri yerelde yapılacak: Pillow, SVG ya da CSS.

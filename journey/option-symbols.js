@@ -75,13 +75,14 @@ export const optionCafe = {
 // at: landing position for a left-hand landing (mirrored on the right); flip: draw mirrored.
 export const optionProps = {
   period: {question: 'period', items: [
-    // TUS desk (Canva, 200x200): desk ~75 cm, with books and lamp ~120 cm -> ~74 units.
+    // TUS desk (Canva, 200x200). Scaled by the seated visitor in tus-desk-seated.png (same frame):
+    // head (hair top to chin) 31 px = the standing visitor's 13.7 units -> 0.44 units/px -> 88 units.
     // Mirrored so the chair faces into the landing (user's choice). TUS -> the visitor sits and studies.
-    {cls: 'tus-desk', art: 'tus-desk', alt: 'tus-desk-seated', size: [200, 200], h: 74, foot: [100, 190], at: [-64, 8], flip: true, activities: {0: 'studying'}},
-    // coat stand with a white coat (Canva, 112x199, ~190 cm -> 88 units) on the back edge.
+    {cls: 'tus-desk', art: 'tus-desk', alt: 'tus-desk-seated', size: [200, 200], h: 88, foot: [100, 190], at: [-64, 8], flip: true, activities: {0: 'studying'}},
+    // coat stand with a white coat (Canva, 112x199; drawn part 191 px = ~200 cm = 96 units) on the back edge.
     // An asistanlık option -> the coat comes off the hook and the visitor wears it.
     // TODO: when coat-rack-empty.png and ../visitor-coat.png exist, add  alt: 'coat-rack-empty', activities: {1: 'coat', 2: 'coat'}
-    {cls: 'coat-rack', art: 'coat-rack', size: [112, 199], h: 88, foot: [56, 193], at: [-22, -36]},
+    {cls: 'coat-rack', art: 'coat-rack', size: [112, 199], h: 100, foot: [56, 193], at: [-22, -36]},
   ]},
 };
 
