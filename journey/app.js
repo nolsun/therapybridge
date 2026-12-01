@@ -238,9 +238,11 @@ function visitor(x,y){
  // reading pose: sized so the head matches the idle pose, feet on the same spot
  el('image',{href:new URL('./assets/visitor-reading.png',import.meta.url).href,x:-15.7,y:-85.8,width:31.4,height:85.6,class:'reading-pose'},facing);
  // therapybridge/doctors: once an asistanlık option is chosen the visitor wears the white coat from
- // the coat stand for the rest of the journey (visitor-coat.png, Canva 133x200). Scaled by the head, not
- // the height: hair top to chin 23.7 px = the idle pose's 12.8 units -> 0.54 units/px; feet (row 183) on the spot
- if(document.documentElement.dataset.variant==='doctors')el('image',{href:new URL('./assets/visitor-coat.png',import.meta.url).href,x:-35.6,y:-98.8,width:71.8,height:108,class:'coat-pose'},facing);
+ // the coat stand for the rest of the journey. Canva drawings (exported at 1024x1536, saved at 512x768),
+ // scaled by the head: the body is 88 units tall (8% over the idle pose's 81.5, whose head is drawn larger)
+ if(document.documentElement.dataset.variant==='doctors'){
+  el('image',{href:new URL('./assets/visitor-coat.png',import.meta.url).href,x:-35.5,y:-98.1,width:71.5,height:107.2,class:'coat-pose'},facing);
+  el('image',{href:new URL('./assets/visitor-coat-wave.png',import.meta.url).href,x:-34.2,y:-95.2,width:68.4,height:102.6,class:'coat-wave'},facing);}
  const crop=el('svg',{x:-43,y:-84,width:86,height:86,viewBox:'0 0 443.5 443.5',overflow:'hidden',class:'walk-pose'},facing);
  el('image',{href:new URL('./assets/walker-pastel.png',import.meta.url).href,width:1774,height:887},crop);
  // doctors: the same walk in the white coat (walker-coat.png, Canva, frames aligned to the original grid)

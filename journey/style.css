@@ -617,3 +617,10 @@ html.free-scroll{scroll-snap-type:none}
 /* doctors: the coat stays on while walking */
 .walk-pose .coat-walk{opacity:0}
 #world.coated .walk-pose .coat-walk{opacity:1}
+.main-person .coat-wave{opacity:0}
+#world.coated.waving .main-person .coat-wave{opacity:1}
+#world.coated.waving .main-person .coat-pose,#world.coated.waving .main-person .wave-pose{opacity:0}
+.main-person .coat-wave{transform-box:fill-box;transform-origin:50% 100%}
+#world.coated.waving .main-person .coat-wave{animation:wave-sway .5s ease-in-out 4 alternate}
+.walking .coat-wave{display:none}
+@media(prefers-reduced-motion:reduce){#world.coated.waving .main-person .coat-wave{animation:none}}
