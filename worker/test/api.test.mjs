@@ -131,6 +131,13 @@ for (const [name, h] of [['ana sayfa', hHome], ['statik dosya', hStatic]]) {
 }
 check('yönetim: sıkı CSP, önbelleksiz, arama motoruna kapalı', (hAdmin.get('content-security-policy') || '').startsWith("default-src 'none'") && hAdmin.get('cache-control') === 'no-store' && (hAdmin.get('x-robots-tag') || '').includes('noindex'));
 check('API: önbelleksiz, nosniff', hApi.get('cache-control') === 'no-store' && hApi.get('x-content-type-options') === 'nosniff');
+// therapybridge/doctors: same API; the page carries the API address too, applications are tagged
+const docHome = await (await fetch(BASE + '/doctors/')).text();
+check('/doctors sayfası API adresiyle sunuluyor', docHome.includes('data-variant="doctors"') && docHome.includes('<meta name="truesupport-api" content="/api">'));
+const docApp = await post('/api/applications', {email: `hekim.${Date.now()}@ornek.com`, consent: true, adult: true, answers, variant: 'doctors'});
+const docList = await (await fetch(BASE + '/admin')).text();
+check('hekim başvurusu yönetim sayfasında "Hekim" etiketiyle', docApp.ok && docList.includes('tag doctors'));
+check('bilinmeyen sayfa adı kabul edilmiyor (main sayılıyor)', (await post('/api/applications', {email: `x.${Date.now()}@ornek.com`, consent: true, adult: true, answers, variant: '<script>'})).ok);
 for (const page of ['/aydinlatma-metni.html', '/acik-riza-metni.html']) {
   const r = await fetch(BASE + page), body = await r.text();
   check(`yayında: ${page}`, r.ok && body.includes('Freu Eğitim Danışmanlık Teknoloji Limited Şirketi'));

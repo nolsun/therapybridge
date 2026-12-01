@@ -14,7 +14,8 @@ import {normaliseEmail, cleanAnswers, domainTakesMail, text, LIMITS} from './val
 import {SITE_HEADERS, withHeaders} from './headers.js';
 
 const REPLY_HOURS = 24;          // working hours, same rule as the countdown on the page
-const CONSENT_VERSION = '1.0';   // aydinlatma-metni.html / acik-riza-metni.html "Sürüm"
+const CONSENT_VERSION = '1.0';
+const VARIANTS = new Set(['main', 'doctors']);   // which page the application came from (/, /doctors)   // aydinlatma-metni.html / acik-riza-metni.html "Sürüm"
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: {'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff'},
@@ -58,6 +59,7 @@ async function apply(request, env, ctx) {
   // explicit consent (KVKK m. 6/2) and the 18+ confirmation are two separate boxes on the page
   if (body.consent !== true || body.adult !== true || !answers) return json({message: 'Eksik ya da geçersiz bilgi'}, 400);
   if (!body.website && !await domainTakesMail(email.split('@')[1], {skip: env.MX_CHECK === 'off'})) return json({message: 'Bu adrese e-posta gönderilemiyor', field: 'email'}, 400);
+  const variant = VARIANTS.has(body.variant) ? body.variant : 'main';
   const createdAt = Date.now();
   const replyBy = addWorkingHours(new Date(createdAt), REPLY_HOURS).getTime();
   // the hidden "website" field is filled only by bots: answer as usual, store nothing
@@ -65,7 +67,7 @@ async function apply(request, env, ctx) {
 
   const code = newCode(), id = newId();
   const [codeHash, emailHash] = await Promise.all([keyedHash(env.CODE_PEPPER, code), keyedHash(env.CODE_PEPPER, `email:${email}`)]);
-  await saveApplication(env, {id, codeHash, emailHash, record: {email, answers, createdAt, replyBy, reply: '', repliedAt: 0, consent: {version: CONSENT_VERSION, at: createdAt, adult: true}}});
+  await saveApplication(env, {id, codeHash, emailHash, record: {email, answers, variant, createdAt, replyBy, reply: '', repliedAt: 0, consent: {version: CONSENT_VERSION, at: createdAt, adult: true}}});
   // e-mails go out after the answer, so a slow mail service never delays the visitor
   ctx.waitUntil(Promise.allSettled([
     sendConfirmation(env, {to: email, code, replyBy}),
@@ -134,7 +136,7 @@ export default {
         return json({message: 'Bulunamadı'}, 404);
       }
       if (path === '/admin' || path.startsWith('/admin/')) return withHeaders(await admin(request, env, path), {'X-Robots-Tag': 'noindex, nofollow'});
-      if (path === '/' || path === '/index.html') return await sitePage(request, env);
+      if (['/', '/index.html', '/doctors', '/doctors/', '/doctors/index.html'].includes(path)) return await sitePage(request, env);
       return env.ASSETS.fetch(request);
     } catch (err) {
       console.error(err);

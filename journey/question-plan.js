@@ -1,7 +1,22 @@
 import {comfortOptions,uncertaintyOptions,historyOptions,modeOptions,referralOptions,budgetOptions,cities} from './content.js';
 const choice=(key,title,options,icons,multi=false,extra={})=>({key,title,options,icons,multi,...extra});
 const stage=(id,label,title,note,art,question,when)=>({id,label,title,note,caption:note,art,question,when});
+// therapybridge/doctors: the same journey for doctors preparing for TUS and residents
+// (<html data-variant="doctors">). Stage ids reuse the main site's scenes (wall, bookcase,
+// balloons, café); "period" falls back to the default landing.
+const variant=()=>globalThis.document?.documentElement.dataset.variant||'main';
+const help='Birden fazla seçeneği seçebilirsin.', detail=key=>({key,title:'Birkaç cümleyle detaylandırabilir misin?'});
+function doctorsPlan(){
+ return [
+ stage('period','DÖNEMİN','Önce, şu an<br><em>neredesin?</em>','Bulunduğun dönem, yol haritanı şekillendirir.','story',choice('period','Şu an hangi dönemdesin?',['TUS\'a hazırlanıyorum','Asistanlığın ilk yıllarındayım','Asistanlığın son yıllarındayım'],['book-blue','path','map'])),
+ stage('today','BİR BAŞLANGIÇ','Bugün seni en çok<br><em>ne yoruyor?</em>','Sana yakın gelen konuları seçebilirsin.','story',choice('reason','Bugün destek almak isteseydin, hangi konuda destek almak isterdin?',['Sınav kaygısı ve belirsizlik','Tükenmişlik ve nöbet yorgunluğu','Hiyerarşi ve çalışma ortamı','Kariyer ve uzmanlık kararları','Kendime ve yakınlarıma zaman ayıramamak','Başka bir konu'],['cloud','leaf','people','path','heart','pen'],true,{help,followUp:detail('reasonDetail')})),
+ stage('knowing','BİLMEK İSTEDİKLERİN','Başlamadan önce<br><em>neyi bilmek isterdin?</em>','Merak ettiklerini birlikte konuşabiliriz.','story',choice('knowing','Terapiye başlayacak olsaydın, başlamadan önce neyi bilmek isterdin?',['Nöbet ve çalışma temposuna uygun bir düzen kurulup kurulamayacağını','Terapinin gerçekten bana iyi gelip gelmeyeceğini','Terapistimle uyum sağlayıp sağlayamayacağımı','Bütçemin terapi için uygun olup olmadığını','Terapinin ne kadar süreceğini','Başka bir şey'],['book-mustard','book-blue','book-rose','book-green','book-navy','book-cream'],true,{help,followUp:detail('knowingDetail')})),
+ stage('barriers','ZORLUKLAR','Seni en çok<br><em>ne zorlardı?</em>','Yardım eden taraf olmak, yardım istemeyi zorlaştırabilir.','story',choice('barriers','Terapiye başlayacak olsaydın, seni en çok ne zorlardı?',['Nöbet ve çalışma saatleri yüzünden düzenli zaman ayıramamak','Ders çalışmaktan kendime vakit kalmaması','Yardım eden taraf olmaya alışkın olmak','Bunu kendi başıma çözmem gerektiğini düşünmek','Ne yaşadığımı ve ne yapılacağını zaten bildiğimi düşünmek','Başka bir şey'],['balloon-sky','balloon-rose','balloon-mustard','balloon-lavender','balloon-sage','balloon-peach'],true,{help,followUp:detail('barriersDetail')})),
+ stage('referral','TERAPİST BİLGİLERİ','Yol haritanla<br><em>birlikte.</em>','Esnek saatler ve çevrim içi seçenekler de var.','story',choice('referral','Yol haritanla birlikte, esnek saatlerde ya da çevrim içi çalışan terapistlerin bilgilerini de iletelim mi?',['Evet','Hayır, sadece yol haritamı almak istiyorum'],['people','map']))
+ ];
+}
 export function questionPlan(answers){
+ if(variant()==='doctors')return doctorsPlan();
  const has=(key,n)=>answers.get(key)?.includes(n);
  const referral=()=>has('referral',0);
  return [

@@ -67,7 +67,7 @@ export function initDelivery({answers, summaryItems, onChange}) {
     button.disabled = true; status.textContent = 'Gönderiliyor…';
     try {
       const items = summaryItems();
-      const {ok, status: code, data} = await post('/applications', {email, consent: true, adult: true, website: trap.value, answers: items});
+      const {ok, status: code, data} = await post('/applications', {email, consent: true, adult: true, website: trap.value, answers: items, variant: document.documentElement.dataset.variant || 'main'});
       if (!ok) throw Object.assign(new Error(data.message || ''), {code, field: data.field});
       status.textContent = '';
       // the question and form give way to a confirmation view with the code and countdown

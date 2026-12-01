@@ -12,7 +12,7 @@ const expiresAt = createdAt => Math.floor(createdAt / 1000) + KEEP_HOURS * 3600;
 
 export async function saveApplication(env, {id, codeHash, emailHash, record}) {
   const expiration = expiresAt(record.createdAt);
-  const meta = {createdAt: record.createdAt, replyBy: record.replyBy, state: 'waiting'};
+  const meta = {createdAt: record.createdAt, replyBy: record.replyBy, state: 'waiting', variant: record.variant || 'main'};
   await env.APPS.put(`app:${id}`, await seal(env.ENC_KEY, record), {expiration, metadata: meta});
   await env.APPS.put(`code:${codeHash}`, JSON.stringify({id, emailHash}), {expiration});
 }
@@ -34,7 +34,7 @@ export async function deleteApplication(env, id, codeHash) {
 
 export async function saveReply(env, id, record, reply) {
   const updated = {...record, reply, repliedAt: Date.now()};
-  const meta = {createdAt: record.createdAt, replyBy: record.replyBy, state: 'answered'};
+  const meta = {createdAt: record.createdAt, replyBy: record.replyBy, state: 'answered', variant: record.variant || 'main'};
   // keep the original expiry: the 72 hours count from the application, not the reply
   await env.APPS.put(`app:${id}`, await seal(env.ENC_KEY, updated), {expiration: expiresAt(record.createdAt), metadata: meta});
   return updated;

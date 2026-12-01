@@ -44,6 +44,19 @@ Bu değerler `journey/delivery.js` içinde tanımlı.
   - Güvenlik testleri `npm test` ile çalışıyor: 74 birim + 49 uçtan uca kontrol.
   - Yayına çıkmayacak dosyalar kökteki `.assetsignore` dosyasında listeli.
 
+## therapybridge/doctors (1 Aralık 2026)
+- TUS'a hazırlanan hekimler ve asistanlar için versiyon. Adresi kullanıcı seçti: `/doctors`. Sayfa `doctors/index.html`, `<html data-variant="doctors">` ile işaretli.
+- Kod ortak: `journey/question-plan.js` içindeki `doctorsPlan()` bu işarete bakıp hekim sorularını veriyor. Ana sitede yapılan her düzeltme iki sayfaya birden yansır.
+- Duraklar:
+  1. Dönemin (tek seçim)
+  2. Konu (sınav kaygısı, tükenmişlik, hiyerarşi, kariyer, zaman)
+  3. Bilmek istediklerin
+  4. Zorluklar (zaman yok, yardım eden taraf olmak)
+  5. Terapist bilgisi (esnek ya da çevrim içi)
+  6. E-posta
+- Sahneler ana siteninkilerle aynı (stage id'leri today, knowing, barriers, referral). "period" durağı şimdilik genel sahneyi kullanıyor; hekimlere özel sahneler sonra konuşulacak.
+- Arka plan ve KVKK metinleri ortak. Başvuru `variant: 'doctors'` ile geliyor ve yönetim sayfasında "Hekim" etiketiyle görünüyor.
+
 ## Çalışma kuralları (kullanıcının tercihleri)
 - Canva AI kullanılmayacak, çünkü kota doluyor. Görsel düzeltmeleri yerelde yapılacak: Pillow, SVG ya da CSS.
 - Tasarıma geçmeden önce içerik (sorular, seçenekler) netleştirilecek.

@@ -31,7 +31,7 @@ h1{font:normal 28px/1.2 Georgia,serif;margin:0 0 6px}.lead{color:var(--muted);ma
 textarea{width:100%;min-height:320px;padding:14px;border:1px solid var(--line);background:var(--card);font:16px/1.7 Georgia,serif;color:var(--ink)}
 button{margin-top:12px;padding:12px 22px;border:0;background:var(--ink);color:#fff;font:500 14px inherit;cursor:pointer}
 .note{font-size:13px;color:var(--muted)}.ok{border:1px solid #b9cbbd;background:#f6f8f1;padding:10px 14px;margin:0 0 18px}
-.empty{color:var(--muted);padding:30px 0}
+.empty{color:var(--muted);padding:30px 0}.doctors{background:#dde4ee;color:#34465b;margin-right:4px}
 </style></head><body><main><a class="brand" href="/admin">therapybridge · yönetim</a>${body}</main></body></html>`,
 {headers: {'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'same-origin', 'Content-Security-Policy': ADMIN_CSP, 'X-Content-Type-Options': 'nosniff', 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains'}});
 
@@ -42,7 +42,7 @@ function tag(item) {
 
 export async function adminList(env, who) {
   const items = await listApplications(env);
-  const rows = items.map(it => `<a class="row" href="/admin/${esc(it.id)}"><span>${esc(when(it.createdAt))}<br><small>Yanıt için son: ${esc(when(it.replyBy))}</small></span>${tag(it)}</a>`).join('');
+  const rows = items.map(it => `<a class="row" href="/admin/${esc(it.id)}"><span>${it.variant === 'doctors' ? '<span class="tag doctors">Hekim</span> ' : ''}${esc(when(it.createdAt))}<br><small>Yanıt için son: ${esc(when(it.replyBy))}</small></span>${tag(it)}</a>`).join('');
   return page('Başvurular', `<h1>Başvurular</h1>
 <p class="lead">Başvurular ${KEEP_HOURS} saat sonra yanıtlarıyla birlikte kendiliğinden silinir. Giriş: ${esc(who)}</p>
 ${rows || '<p class="empty">Şu an bekleyen başvuru yok.</p>'}`);
@@ -54,7 +54,7 @@ export async function adminDetail(env, id, notice = '') {
   const answers = rec.answers.map(a => `<div class="qa"><p class="q">${esc(a.question)}</p><p class="a">${esc(a.answer)}</p></div>`).join('');
   return page('Başvuru', `<p><a href="/admin">← Başvurular</a></p>
 ${notice ? `<p class="ok">${esc(notice)}</p>` : ''}
-<h1>Başvuru</h1>
+<h1>Başvuru${rec.variant === 'doctors' ? ' <span class="tag doctors" style="font-size:13px;vertical-align:middle">Hekim</span>' : ''}</h1>
 <p class="lead">Geliş: ${esc(when(rec.createdAt))} · Yanıt için son: ${esc(when(rec.replyBy))} (${esc(left(rec.replyBy))}) · ${esc(maskEmail(rec.email))}<br>
 Silinme: ${esc(when(rec.createdAt + KEEP_HOURS * 3600e3))}</p>
 ${answers}
