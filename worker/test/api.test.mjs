@@ -21,15 +21,17 @@ for (const path of ['/CLAUDE.md', '/worker/wrangler.toml', '/.claude/memory/back
 }
 
 // validation
-check('missing consent → 400', (await post('/api/applications', {email: 'a@b.com', consent: false, answers})).status === 400);
-check('bad e-mail → 400', (await post('/api/applications', {email: 'nope', consent: true, answers})).status === 400);
-check('no answers → 400', (await post('/api/applications', {email: 'a@b.com', consent: true, answers: []})).status === 400);
-check('other site (Origin) → 403', (await post('/api/applications', {email: 'a@b.com', consent: true, answers}, {Origin: 'https://evil.example'})).status === 403);
+check('missing consent → 400', (await post('/api/applications', {email: 'a@b.com', consent: false, adult: true, answers})).status === 400);
+check('18 yaş onayı yoksa → 400', (await post('/api/applications', {email: 'a@b.com', consent: true, answers})).status === 400);
+check('yaş onayı "true" metni (boolean değil) → 400', (await post('/api/applications', {email: 'a@b.com', consent: true, adult: 'true', answers})).status === 400);
+check('bad e-mail → 400', (await post('/api/applications', {email: 'nope', consent: true, adult: true, answers})).status === 400);
+check('no answers → 400', (await post('/api/applications', {email: 'a@b.com', consent: true, adult: true, answers: []})).status === 400);
+check('other site (Origin) → 403', (await post('/api/applications', {email: 'a@b.com', consent: true, adult: true, answers}, {Origin: 'https://evil.example'})).status === 403);
 check('GET on the API → 405', (await fetch(BASE + '/api/status')).status === 405);
 
 // a real application
 const email = `Deneme.${Date.now()}@Ornek.com`;
-const res = await post('/api/applications', {email, consent: true, website: '', answers});
+const res = await post('/api/applications', {email, consent: true, adult: true, website: '', answers});
 const data = await res.json();
 check('application accepted', res.ok, res.status);
 check('code looks like XXXX-XXXX-XXXX-XXXX', /^[A-HJ-NP-Z2-9]{4}(-[A-HJ-NP-Z2-9]{4}){3}$/.test(data.code), data.code);
@@ -44,7 +46,7 @@ let st = await (await post('/api/status', {code: data.code.toLowerCase(), email:
 check('right code + e-mail (any letter case) → waiting', st.state === 'waiting', JSON.stringify(st));
 
 // the bot trap answers like a success but stores nothing
-const bot = await (await post('/api/applications', {email: 'bot@ornek.com', consent: true, website: 'http://spam', answers})).json();
+const bot = await (await post('/api/applications', {email: 'bot@ornek.com', consent: true, adult: true, website: 'http://spam', answers})).json();
 check('honeypot: looks accepted', !!bot.code);
 check('honeypot: nothing stored', (await post('/api/status', {code: bot.code, email: 'bot@ornek.com'})).status === 404);
 
@@ -62,29 +64,37 @@ check('admin reply saved', saved.ok && (await saved.text()).includes('kaydedildi
 st = await (await post('/api/status', {code: data.code, email})).json();
 check('status now answered with the roadmap', st.state === 'answered' && st.reply === reply, JSON.stringify(st));
 
+// erasure: wrong e-mail can't delete, right code + e-mail deletes everything at once
+check('başka e-postayla silinemiyor', (await post('/api/delete', {code: data.code, email: 'baska@ornek.com'})).status === 404);
+check('başvuru sahibi silebiliyor', (await post('/api/delete', {code: data.code, email})).ok);
+check('silindikten sonra sorgu → 404', (await post('/api/status', {code: data.code, email})).status === 404);
+check('ikinci silme → 404', (await post('/api/delete', {code: data.code, email})).status === 404);
+const after = await (await fetch(`${BASE}/admin/${id}`)).text();
+check('silinen başvuru yönetim sayfasından da kalktı', after.includes('Bu başvuru artık yok'));
+
 // rate limit: 5 applications a minute per address
 let limited = false;
-for (let i = 0; i < 8 && !limited; i++) limited = (await post('/api/applications', {email: 'x@ornek.com', consent: true, answers}, {'CF-Connecting-IP': `10.250.${net}.9`})).status === 429;
+for (let i = 0; i < 8 && !limited; i++) limited = (await post('/api/applications', {email: 'x@ornek.com', consent: true, adult: true, answers}, {'CF-Connecting-IP': `10.250.${net}.9`})).status === 429;
 check('too many applications → 429', limited);
 
 // ---- attacks ----
 const raw = (path, body, headers = {}) => fetch(BASE + path, {method: 'POST', headers: {'CF-Connecting-IP': `10.${net}.200.${++ip % 250}`, ...headers}, body});
 check('form olarak gönderilen istek (CSRF) → 415', (await raw('/api/applications', 'email=a@b.com', {'Content-Type': 'application/x-www-form-urlencoded'})).status === 415);
-check('text/plain ile JSON (CORS atlatma) → 415', (await raw('/api/applications', JSON.stringify({email: 'a@b.com', consent: true, answers}), {'Content-Type': 'text/plain'})).status === 415);
-check('100 KB istek → 413', (await raw('/api/applications', JSON.stringify({email: 'a@b.com', consent: true, answers, pad: 'x'.repeat(100 * 1024)}), {'Content-Type': 'application/json'})).status === 413);
+check('text/plain ile JSON (CORS atlatma) → 415', (await raw('/api/applications', JSON.stringify({email: 'a@b.com', consent: true, adult: true, answers}), {'Content-Type': 'text/plain'})).status === 415);
+check('100 KB istek → 413', (await raw('/api/applications', JSON.stringify({email: 'a@b.com', consent: true, adult: true, answers, pad: 'x'.repeat(100 * 1024)}), {'Content-Type': 'application/json'})).status === 413);
 check('bozuk JSON → 400', (await raw('/api/applications', '{"email":', {'Content-Type': 'application/json'})).status === 400);
 check('JSON dizi → 400', (await raw('/api/applications', '[1,2]', {'Content-Type': 'application/json'})).status === 400);
-check('virgülle ikinci alıcı → 400', (await post('/api/applications', {email: 'a@b.com,kurban@ornek.com', consent: true, answers})).status === 400);
-check('satır sonuyla başlık enjeksiyonu → 400', (await post('/api/applications', {email: 'a@b.com\nBcc: kurban@ornek.com', consent: true, answers})).status === 400);
-check('e-posta yerine nesne → 400', (await post('/api/applications', {email: {toString: 'x'}, consent: true, answers})).status === 400);
+check('virgülle ikinci alıcı → 400', (await post('/api/applications', {email: 'a@b.com,kurban@ornek.com', consent: true, adult: true, answers})).status === 400);
+check('satır sonuyla başlık enjeksiyonu → 400', (await post('/api/applications', {email: 'a@b.com\nBcc: kurban@ornek.com', consent: true, adult: true, answers})).status === 400);
+check('e-posta yerine nesne → 400', (await post('/api/applications', {email: {toString: 'x'}, consent: true, adult: true, answers})).status === 400);
 check('onay "true" metni (boolean değil) → 400', (await post('/api/applications', {email: 'a@b.com', consent: 'true', answers})).status === 400);
-check('__proto__ ile kirletme denemesi zararsız', (await post('/api/applications', JSON.parse('{"email":"proto@ornek.com","consent":true,"answers":[{"question":"q","answer":"a"}],"__proto__":{"admin":true}}'))).ok);
+check('__proto__ ile kirletme denemesi zararsız', (await post('/api/applications', JSON.parse('{"email":"proto@ornek.com","consent":true,"adult":true,"answers":[{"question":"q","answer":"a"}],"__proto__":{"admin":true}}'))).ok);
 check('kodda SQL/joker karakter → 404', (await post('/api/status', {code: "' OR 1=1 --", email})).status === 404 && (await post('/api/status', {code: '*', email: '*'})).status === 404);
 check('kod alanında nesne → 404', (await post('/api/status', {code: {length: 19}, email})).status === 404);
 
 // stored XSS: what a visitor writes is shown to the counselor as text, never as markup
 const xss = '<script>alert(1)</script><img src=x onerror=alert(2)>';
-const xr = await (await post('/api/applications', {email: `xss.${Date.now()}@ornek.com`, consent: true, answers: [{question: 'Soru' + xss, answer: 'Cevap' + xss}]})).json();
+const xr = await (await post('/api/applications', {email: `xss.${Date.now()}@ornek.com`, consent: true, adult: true, answers: [{question: 'Soru' + xss, answer: 'Cevap' + xss}]})).json();
 const xlist = await (await fetch(BASE + '/admin')).text();
 const xid = [...xlist.matchAll(/href="\/admin\/([0-9a-f]{24})"/g)].map(m => m[1])[0];
 const xpage = await (await fetch(`${BASE}/admin/${xid}`)).text();
@@ -96,7 +106,7 @@ const {request: httpRequest} = await import('node:http');
 const hostStatus = await new Promise(res => { const u = new URL(BASE); httpRequest({host: u.hostname, port: u.port, path: '/admin', headers: {Host: 'therapybridge.example'}}, r => { r.resume(); res(r.statusCode); }).end(); });
 check('yönetime başka alan adından (Host) erişim → 403', hostStatus === 403, hostStatus);
 check('toString\'i bozuk nesneler sunucuyu çökertmiyor', (await post('/api/status', {code: {toString: 'x'}, email: {toString: 'x'}})).status === 404
-  && (await post('/api/applications', {email: 'a@b.com', consent: true, answers: [{question: {toString: 'x'}, answer: 'a'}]})).status === 400);
+  && (await post('/api/applications', {email: 'a@b.com', consent: true, adult: true, answers: [{question: {toString: 'x'}, answer: 'a'}]})).status === 400);
 
 // fuzz: hundreds of odd bodies; whatever comes in, the server answers 4xx/2xx, never crashes
 {
@@ -121,6 +131,10 @@ for (const [name, h] of [['ana sayfa', hHome], ['statik dosya', hStatic]]) {
 }
 check('yönetim: sıkı CSP, önbelleksiz, arama motoruna kapalı', (hAdmin.get('content-security-policy') || '').startsWith("default-src 'none'") && hAdmin.get('cache-control') === 'no-store' && (hAdmin.get('x-robots-tag') || '').includes('noindex'));
 check('API: önbelleksiz, nosniff', hApi.get('cache-control') === 'no-store' && hApi.get('x-content-type-options') === 'nosniff');
+for (const page of ['/aydinlatma-metni.html', '/acik-riza-metni.html']) {
+  const r = await fetch(BASE + page), body = await r.text();
+  check(`yayında: ${page}`, r.ok && body.includes('Freu Eğitim Danışmanlık Teknoloji Limited Şirketi'));
+}
 check('_headers ve .assetsignore yayında değil', (await fetch(BASE + '/_headers')).status === 404 && (await fetch(BASE + '/.assetsignore')).status === 404);
 
 console.log(`\n${passed} geçti, ${failed} başarısız`);

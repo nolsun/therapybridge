@@ -21,4 +21,6 @@ The roadmap backend will be a Cloudflare Worker (user's choice); building it was
 
 **Status (30 Kasım 2026):** written in `worker/` and tested locally (`npm test`: 26 checks, plus a full browser run); not deployed. User's choices: Resend for e-mail, Cloudflare Access for /admin, content-free "yeni başvuru" notice to the counselor. Deploy steps: worker/README.md.
 
+**Change (1 Aralık 2026, KVKK):** the user dropped "e-mail a copy of the answers". Reason: answers can be health data, and mailboxes such as Gmail sit abroad (KVKK m. 9; Kurul 2019/157). Now: e-mails carry only the tracking code and a "yol haritan hazır" notice; the visitor gets a copy of the answers via a browser-only "Cevaplarımı indir" button; the visitor can delete via /api/delete. Hosting moves to a Turkish provider (to be chosen), because the user can't sign KVKK standard contracts with Cloudflare/Resend.
+
 **How to apply:** when starting the Worker, build from this list and confirm it with the user first. Related: [[no-canva]]

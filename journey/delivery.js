@@ -25,10 +25,9 @@ therapybridge`;
 let demoEmail = DEMO_EMAIL;
 function demo(path, body) {
   if (path === '/applications') { demoEmail = body.email.toLowerCase(); return {ok: true, status: 200, data: {code: DEMO_CODE, validHours: 72}}; }
-  if (path === '/status') {
-    const match = body.code === DEMO_CODE && [DEMO_EMAIL, demoEmail].includes(body.email.toLowerCase());
-    return match ? {ok: true, status: 200, data: {state: 'answered', reply: DEMO_REPLY}} : {ok: false, status: 404, data: {}};
-  }
+  const match = body.code === DEMO_CODE && [DEMO_EMAIL, demoEmail].includes(String(body.email).toLowerCase());
+  if (path === '/status') return match ? {ok: true, status: 200, data: {state: 'answered', reply: DEMO_REPLY}} : {ok: false, status: 404, data: {}};
+  if (path === '/delete') return match ? {ok: true, status: 200, data: {deleted: true}} : {ok: false, status: 404, data: {}};
   return {ok: false, status: 404, data: {}};
 }
 
@@ -62,11 +61,13 @@ export function initDelivery({answers, summaryItems, onChange}) {
     e.preventDefault();
     const email = form.email.value.trim();
     if (!EMAIL_PATTERN.test(email)) { status.textContent = 'Lütfen geçerli bir e-posta adresi yaz.'; form.email.focus(); return; }
-    if (!form.consent.checked) { status.textContent = 'Devam etmek için onay kutusunu işaretlemen gerekiyor.'; return; }
+    if (!form.adult.checked) { status.textContent = 'Başvuru yalnızca 18 yaşından büyükler içindir; lütfen yaş onayını işaretle.'; return; }
+    if (!form.consent.checked) { status.textContent = 'Cevaplarını okuyabilmem için açık rıza kutusunu işaretlemen gerekiyor.'; return; }
     const button = form.querySelector('button[type=submit]');
     button.disabled = true; status.textContent = 'Gönderiliyor…';
     try {
-      const {ok, status: code, data} = await post('/applications', {email, consent: true, website: trap.value, answers: summaryItems()});
+      const items = summaryItems();
+      const {ok, status: code, data} = await post('/applications', {email, consent: true, adult: true, website: trap.value, answers: items});
       if (!ok) throw Object.assign(new Error(data.message || ''), {code, field: data.field});
       status.textContent = '';
       // the question and form give way to a confirmation view with the code and countdown
@@ -76,6 +77,8 @@ export function initDelivery({answers, summaryItems, onChange}) {
       card.querySelector('.code-hours').textContent = data.validHours ?? 72;
       // reply countdown: 24 working hours (the server's replyBy when it sends one)
       startCountdown(card, data.replyBy ? new Date(data.replyBy) : addWorkingHours(new Date(), 24));
+      // a copy of the answers, made in the browser: it never touches a server
+      done.querySelector('.download-answers').onclick = () => downloadAnswers(items, data.code);
       for (const field of form.querySelectorAll('input')) field.disabled = true;
       root.querySelector('.delivery-ask').hidden = true;
       done.hidden = false;
@@ -100,13 +103,33 @@ export function initDelivery({answers, summaryItems, onChange}) {
   const intro = dialog.querySelector('.track-intro'), result = dialog.querySelector('.track-result');
   // once the roadmap is shown only it stays on screen; closing the dialog clears it
   const showForm = show => { track.hidden = intro.hidden = !show; result.hidden = show; };
+  // deleting an application (KVKK: withdrawing consent / erasure), only after a successful look-up
+  const deleteBox = dialog.querySelector('.track-delete'), confirmBox = deleteBox.querySelector('.delete-confirm'), deleteStatus = deleteBox.querySelector('.delete-status');
+  let lookedUp = null;
+  const resetDelete = () => { deleteBox.hidden = true; confirmBox.hidden = true; deleteBox.querySelector('.delete-start').hidden = false; deleteStatus.textContent = ''; lookedUp = null; };
+  deleteBox.querySelector('.delete-start').addEventListener('click', e => { e.currentTarget.hidden = true; confirmBox.hidden = false; });
+  deleteBox.querySelector('.delete-no').addEventListener('click', () => { confirmBox.hidden = true; deleteBox.querySelector('.delete-start').hidden = false; });
+  deleteBox.querySelector('.delete-yes').addEventListener('click', async () => {
+    if (!lookedUp) return;
+    deleteStatus.textContent = 'Siliniyor…';
+    try {
+      const {ok, status: http} = await post('/delete', lookedUp);
+      if (http === 429) { deleteStatus.textContent = 'Çok fazla deneme yapıldı; lütfen biraz sonra tekrar dene.'; return; }
+      if (!ok) { deleteStatus.textContent = 'Başvuru bulunamadı; süresi dolmuş ve zaten silinmiş olabilir.'; return; }
+      confirmBox.hidden = true; result.hidden = true; track.hidden = true; intro.hidden = true; trackStatus.textContent = '';
+      deleteStatus.textContent = 'Başvurun ve tüm verilerin silindi.';
+      lookedUp = null;
+    } catch { deleteStatus.textContent = 'Başvuru sistemine şu anda ulaşılamıyor; lütfen daha sonra tekrar dene.'; }
+  });
   dialog.addEventListener('close', () => {
     showForm(true); track.reset(); trackStatus.textContent = '';
     result.querySelector('.reply-text').textContent = '';
+    resetDelete();
   });
   track.code.addEventListener('input', () => { track.code.value = normaliseCode(track.code.value); });
   track.addEventListener('submit', async e => {
     e.preventDefault();
+    resetDelete();
     const code = normaliseCode(track.code.value);
     if (!CODE_PATTERN.test(code)) { trackStatus.textContent = 'Kod 16 karakterden oluşur (XXXX-XXXX-XXXX-XXXX).'; return; }
     const email = track.email.value.trim();
@@ -116,7 +139,9 @@ export function initDelivery({answers, summaryItems, onChange}) {
       const {ok, status: http, data} = await post('/status', {code, email});
       if (http === 429) { trackStatus.textContent = 'Çok fazla deneme yapıldı; lütfen biraz sonra tekrar dene.'; return; }
       if (!ok) { trackStatus.textContent = 'Bu kod ve e-posta adresiyle bir yol haritası bulunamadı ya da 72 saatlik süresi doldu.'; return; }
-      if (data.state !== 'answered') { trackStatus.textContent = 'Başvurun elimde; yol haritan hazır olduğunda burada ve e-postanda olacak.'; return; }
+      lookedUp = {code, email};
+      deleteBox.hidden = false;
+      if (data.state !== 'answered') { trackStatus.textContent = 'Başvurun elimde; yol haritan hazır olduğunda burada görünecek ve e-postana bir bildirim gelecek.'; return; }
       trackStatus.textContent = '';
       result.querySelector('.reply-text').textContent = data.reply;   // text only, never HTML
       showForm(false);
@@ -125,6 +150,18 @@ export function initDelivery({answers, summaryItems, onChange}) {
       trackStatus.textContent = 'Başvuru sistemine şu anda ulaşılamıyor; lütfen daha sonra tekrar dene.';
     }
   });
+}
+
+// A plain-text copy of the answers, built and saved in the browser (Blob + download link).
+function downloadAnswers(items, code) {
+  const when = new Date().toLocaleString('tr-TR', {timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'});
+  const text = ['therapybridge · cevaplarım', `Gönderim: ${when}`, `Takip kodu: ${code}`, '',
+    ...items.flatMap(item => [item.question, item.answer, '']),
+    'Bu dosya yalnızca senin cihazına kaydedildi; hiçbir sunucuya gönderilmedi.'].join('\r\n');
+  const url = URL.createObjectURL(new Blob(['\ufeff' + text], {type: 'text/plain;charset=utf-8'}));
+  const link = Object.assign(document.createElement('a'), {href: url, download: 'therapybridge-cevaplarim.txt'});
+  document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 // Counts down to the reply deadline every second; days appear when it is more than 24 h away

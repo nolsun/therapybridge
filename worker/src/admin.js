@@ -61,7 +61,7 @@ ${answers}
 <form method="post" action="/admin/${esc(id)}">
 <h2 style="font:normal 20px Georgia,serif;margin:26px 0 10px">Yol haritası</h2>
 <textarea name="reply" required maxlength="20000" placeholder="Merhaba,&#10;&#10;Cevaplarını okudum…">${esc(rec.reply || '')}</textarea>
-<p class="note">${rec.reply ? `Son gönderim: ${esc(when(rec.repliedAt))}. Değiştirip yeniden gönderirsen ziyaretçiye yeni bir e-posta gider.` : 'Gönderince yol haritası ziyaretçiye e-postayla gider ve sayfadaki "Yolculuğun" bölümünde görünür.'}</p>
+<p class="note">${rec.reply ? `Son gönderim: ${esc(when(rec.repliedAt))}. Değiştirip yeniden gönderirsen ziyaretçiye yeni bir e-posta gider.` : 'Gönderince yol haritası sayfadaki "Yolculuğun" bölümünde görünür; ziyaretçiye yalnızca "yol haritan hazır" bildirimi gider (yol haritasının metni e-postada yer almaz).'}</p>
 <button type="submit">${rec.reply ? 'Güncelle ve yeniden gönder' : 'Yol haritasını gönder'}</button>
 </form>`);
 }
@@ -74,8 +74,8 @@ export async function adminReply(request, env, id) {
   if (!reply) return adminDetail(env, id, 'Yol haritası boş olamaz.');
   const saved = await saveReply(env, id, rec, reply);
   try {
-    await sendRoadmap(env, {to: saved.email, reply, createdAt: saved.createdAt, id, version: saved.repliedAt});
-    return adminDetail(env, id, 'Yol haritası kaydedildi ve e-postayla gönderildi.');
+    await sendRoadmap(env, {to: saved.email, createdAt: saved.createdAt, id, version: saved.repliedAt});
+    return adminDetail(env, id, 'Yol haritası kaydedildi; ziyaretçiye hazır bildirimi gönderildi.');
   } catch (err) {
     console.error('roadmap mail failed:', err?.message);
     return adminDetail(env, id, 'Yol haritası kaydedildi ve sayfada görünüyor, ama e-posta gönderilemedi.');

@@ -580,3 +580,19 @@ html.free-scroll{scroll-snap-type:none}
   .follow-up{margin-top:10px}
   .follow-up .follow-up-open{padding:8px 12px}
 }
+/* KVKK: aydınlatma notu (onaysız), iki ayrı onay, indirme ve silme */
+.room-section .privacy-note{margin:22px 0 4px;font-size:13px;line-height:1.7;color:var(--muted)}
+.privacy-note a,.consent .text-link{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.room-section .consent+.consent{margin-top:-14px}
+.room-section .privacy-note+.consent{margin-top:16px}
+.download-answers{margin-top:6px;font-size:14px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.room-section .code-card .download-note{margin:4px 0 0;font-size:12px;color:var(--muted)}
+.track-delete{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.track-delete[hidden],.delete-confirm[hidden],.delete-start[hidden]{display:none}
+.track-delete .delete-start{font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.track-delete .delete-confirm{margin:0;font-size:13px;line-height:1.7;color:#8a4f4f}
+.track-delete .delete-yes{color:#8a4f4f;font-weight:600;text-decoration:underline}
+.track-delete .delete-no{color:var(--ink);text-decoration:underline;margin-left:8px}
+.track-delete .delete-status{margin:8px 0 0;font-size:13px}
+.track-delete .delete-status:empty{display:none}
+.footer-links a.text-button{text-decoration:none}

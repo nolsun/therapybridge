@@ -1,11 +1,12 @@
 // therapybridge worker: the static site, the visitor API and the counselor's admin page.
 //
-//   POST /api/applications  {email, consent, website, answers[]} -> {code, validHours, replyBy}
+//   POST /api/applications  {email, consent, adult, website, answers[]} -> {code, validHours, replyBy}
+//   POST /api/delete        {code, email}                         -> {deleted}  (visitor erases their application)
 //   POST /api/status        {code, email}                         -> {state, reply?}
 //   GET  /admin, /admin/:id; POST /admin/:id                      (Cloudflare Access)
 import {addWorkingHours} from '../../journey/workdays.js';
 import {newCode, newId, keyedHash, sameText, CODE_PATTERN} from './crypto.js';
-import {saveApplication, findByCode, loadApplication, KEEP_HOURS} from './store.js';
+import {saveApplication, findByCode, loadApplication, deleteApplication, KEEP_HOURS} from './store.js';
 import {sendConfirmation, sendNewApplicationNotice} from './mail.js';
 import {adminIdentity} from './access.js';
 import {adminList, adminDetail, adminReply} from './admin.js';
@@ -13,6 +14,7 @@ import {normaliseEmail, cleanAnswers, domainTakesMail, text, LIMITS} from './val
 import {SITE_HEADERS, withHeaders} from './headers.js';
 
 const REPLY_HOURS = 24;          // working hours, same rule as the countdown on the page
+const CONSENT_VERSION = '1.0';   // aydinlatma-metni.html / acik-riza-metni.html "Sürüm"
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: {'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff'},
@@ -53,7 +55,8 @@ async function apply(request, env, ctx) {
   const email = normaliseEmail(body.email);
   const answers = cleanAnswers(body.answers);
   if (!email) return json({message: 'Geçersiz e-posta', field: 'email'}, 400);
-  if (body.consent !== true || !answers) return json({message: 'Eksik ya da geçersiz bilgi'}, 400);
+  // explicit consent (KVKK m. 6/2) and the 18+ confirmation are two separate boxes on the page
+  if (body.consent !== true || body.adult !== true || !answers) return json({message: 'Eksik ya da geçersiz bilgi'}, 400);
   if (!body.website && !await domainTakesMail(email.split('@')[1], {skip: env.MX_CHECK === 'off'})) return json({message: 'Bu adrese e-posta gönderilemiyor', field: 'email'}, 400);
   const createdAt = Date.now();
   const replyBy = addWorkingHours(new Date(createdAt), REPLY_HOURS).getTime();
@@ -62,29 +65,42 @@ async function apply(request, env, ctx) {
 
   const code = newCode(), id = newId();
   const [codeHash, emailHash] = await Promise.all([keyedHash(env.CODE_PEPPER, code), keyedHash(env.CODE_PEPPER, `email:${email}`)]);
-  await saveApplication(env, {id, codeHash, emailHash, record: {email, answers, createdAt, replyBy, reply: '', repliedAt: 0}});
+  await saveApplication(env, {id, codeHash, emailHash, record: {email, answers, createdAt, replyBy, reply: '', repliedAt: 0, consent: {version: CONSENT_VERSION, at: createdAt, adult: true}}});
   // e-mails go out after the answer, so a slow mail service never delays the visitor
   ctx.waitUntil(Promise.allSettled([
-    sendConfirmation(env, {to: email, code, replyBy, answers}),
+    sendConfirmation(env, {to: email, code, replyBy}),
     sendNewApplicationNotice(env, {replyBy, ref: id}),
   ]).then(results => results.forEach(r => r.status === 'rejected' && console.error('mail failed:', r.reason?.message))));
   return json({code, validHours: KEEP_HOURS, replyBy: new Date(replyBy).toISOString()});
 }
 
-async function status(request, env) {
-  if (await limited(env.RL_STATUS, request)) return json({message: 'Çok fazla deneme'}, 429);
+// code + e-mail -> {link, codeHash}, or null. Same answer for a wrong code and a wrong e-mail.
+async function lookUp(request, env) {
+  if (await limited(env.RL_STATUS, request)) return {error: json({message: 'Çok fazla deneme'}, 429)};
   const {body, error} = await readJson(request);
-  if (error) return error;
+  if (error) return {error};
   const code = text(body.code).trim().toUpperCase();
   const email = normaliseEmail(body.email);
-  if (!CODE_PATTERN.test(code) || !email) return json({}, 404);
+  if (!CODE_PATTERN.test(code) || !email) return {error: json({}, 404)};
   const [codeHash, emailHash] = await Promise.all([keyedHash(env.CODE_PEPPER, code), keyedHash(env.CODE_PEPPER, `email:${email}`)]);
   const link = await findByCode(env, codeHash);
-  // same answer for a wrong code and a wrong e-mail: nothing to learn from guessing
-  if (!link || !sameText(link.emailHash, emailHash)) return json({}, 404);
+  if (!link || !sameText(link.emailHash, emailHash)) return {error: json({}, 404)};
+  return {link, codeHash};
+}
+
+async function status(request, env) {
+  const {link, error} = await lookUp(request, env);
+  if (error) return error;
   const rec = await loadApplication(env, link.id);
   if (!rec) return json({}, 404);
   return rec.reply ? json({state: 'answered', reply: rec.reply}) : json({state: 'waiting'});
+}
+
+async function erase(request, env) {
+  const {link, codeHash, error} = await lookUp(request, env);
+  if (error) return error;
+  await deleteApplication(env, link.id, codeHash);
+  return json({deleted: true});
 }
 
 async function admin(request, env, path) {
@@ -114,6 +130,7 @@ export default {
         if (!sameOrigin(request)) return json({message: 'Geçersiz istek'}, 403);
         if (path === '/api/applications') return await apply(request, env, ctx);
         if (path === '/api/status') return await status(request, env);
+        if (path === '/api/delete') return await erase(request, env);
         return json({message: 'Bulunamadı'}, 404);
       }
       if (path === '/admin' || path.startsWith('/admin/')) return withHeaders(await admin(request, env, path), {'X-Robots-Tag': 'noindex, nofollow'});

@@ -50,7 +50,14 @@ Bu değerler `journey/delivery.js` içinde tanımlı.
 - Sahte veri gösterilmeyecek; örneğin sahte bir "şu an çevrimiçi" sayacı kullanıcının isteğiyle kaldırıldı.
 - Hedeflenen stil şık ve minimal.
 - Arka planı yazmadan önce `.claude/memory/backend-requirements.md` dosyasına bakılacak. Önemli bir madde: başvurudan sonra yanıtların bir kopyası takip koduyla birlikte e-postayla gönderilecek.
-- Aydınlatma metni linki şimdilik yer tutucu.
+- KVKK (1 Aralık 2026): `aydinlatma-metni.html` ve `acik-riza-metni.html` hazır. Sürüm 1.0. Veri sorumlusu: Freu Eğitim Danışmanlık Teknoloji Limited Şirketi, iletişim: merhaba@pskdanonurguzel.com.
+  - Doldurulması gereken yer tutucular: `[YAYIN TARİHİ]` ve `[SUNUCU FİRMASI UNVANI]`.
+  - Metinlerin verdiği sözler kodda karşılıklı olmalı. Bunlardan birini değiştiren, metni de güncellemeli:
+    - Aydınlatma notu onaysız. 18 yaş onayı ve açık rıza iki ayrı kutu (KVKK 2026/347 ilke kararı).
+    - E-postalarda cevaplar ve yol haritasının metni yok. Kopya, "Cevaplarımı indir" düğmesiyle yalnızca tarayıcıda oluşuyor.
+    - Ziyaretçi "Yolculuğun" bölümünden başvurusunu silebiliyor (`/api/delete`).
+    - Her şey 72 saatte siliniyor, yedek tutulmuyor. IP kayıtları en fazla 7 gün.
+- Barındırma kararı: veriler yurt dışına çıkmayacak (KVKK m. 9; Gmail için de 2019/157 sayılı Kurul kararı). Site ve arka plan Türkiye'deki bir sunucuya taşınacak. Sağlayıcı henüz seçilmedi; Turhost ve Natro önerildi. `worker/` kodu o sunucuya uyarlanacak. Cloudflare yalnızca DNS için kullanılabilir, trafik onun üzerinden geçmemeli.
 
 ## Son durum (30 Kasım 2026)
 Tasarım tarafı büyük ölçüde tamam. Son yapılanlar:

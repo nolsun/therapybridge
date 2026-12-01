@@ -54,37 +54,31 @@ therapybridge bir acil durum hizmeti değildir. Acil durumlar için 112'yi aray�
 }
 const p = text => `<p style="font:15px/1.7 Helvetica,Arial,sans-serif;margin:0 0 14px">${text}</p>`;
 
-/** To the visitor, right after applying: their tracking code and a copy of their answers. */
-export function sendConfirmation(env, {to, code, replyBy, answers}) {
+/** To the visitor, right after applying: the tracking code only. No answers: the visitor's
+ *  mailbox may be abroad (Gmail, Outlook), and the answers may be health data (KVKK m. 6, m. 9). */
+export function sendConfirmation(env, {to, code, replyBy}) {
   const due = dueText(new Date(replyBy));
-  const list = answers.map(a => `${a.question}\n${a.answer}`).join('\n\n');
   const text = `Başvurun alındı
 
-Teşekkür ederim. Cevaplarını okuyup yol haritanı hazırlayacağım ve bu adrese göndereceğim.
+Teşekkür ederim. Cevaplarını okuyup yol haritanı hazırlayacağım. Hazır olduğunda sana yeniden e-posta ile haber vereceğim.
 
 Takip kodun: ${code}
 Tahmini hazır olma zamanı: ${due}
 
-E-posta spam klasörüne düşerse ${env.SITE_URL} adresindeki "Yolculuğun" bölümünden bu kod ve e-posta adresinle yol haritanı görebilirsin. Bu kodu kimseyle paylaşma.
+Gizliliğin için cevaplarını ve yol haritanı e-postayla göndermiyoruz. Yol haritanı ${env.SITE_URL} adresindeki "Yolculuğun" bölümünden bu kod ve e-posta adresinle görebilirsin. Bu kodu kimseyle paylaşma.
 
-Cevapların ve yol haritan ${KEEP_HOURS} saat boyunca saklı ve gizli kalır, ardından silinir.
-
-Cevaplarının kopyası
-${list}
+Başvurun ${KEEP_HOURS} saat boyunca saklı ve gizli kalır, ardından silinir.
 
 therapybridge bir acil durum hizmeti değildir. Acil durumlar için 112'yi arayın.`;
   const html = layout('Başvurun alındı',
-    p('Teşekkür ederim. Cevaplarını okuyup yol haritanı hazırlayacağım ve bu adrese göndereceğim.') +
+    p('Teşekkür ederim. Cevaplarını okuyup yol haritanı hazırlayacağım. Hazır olduğunda sana yeniden e-posta ile haber vereceğim.') +
     `<div style="border:1px solid #d9c7b1;background:#fffaf1;padding:16px 18px;margin:0 0 18px">
 <p style="font:11px Helvetica,Arial,sans-serif;letter-spacing:2px;color:#716a61;margin:0 0 6px">TAKİP KODUN</p>
 <p style="font:600 20px ui-monospace,Menlo,monospace;letter-spacing:2px;margin:0 0 12px">${escapeHtml(code)}</p>
 <p style="font:13px/1.6 Helvetica,Arial,sans-serif;color:#716a61;margin:0">Tahmini hazır olma zamanı: <strong>${escapeHtml(due)}</strong></p></div>` +
-    p(`E-posta spam klasörüne düşerse <a href="${escapeHtml(env.SITE_URL)}" style="color:#253544">therapybridge</a> sayfasındaki <strong>Yolculuğun</strong> bölümünden bu kod ve e-posta adresinle yol haritanı görebilirsin. Bu kodu kimseyle paylaşma.`) +
-    p(`Cevapların ve yol haritan ${KEEP_HOURS} saat boyunca saklı ve gizli kalır, ardından silinir.`) +
-    `<h2 style="font-weight:normal;font-size:18px;margin:26px 0 10px">Cevaplarının kopyası</h2>` +
-    answers.map(a => `<p style="font:13px/1.5 Helvetica,Arial,sans-serif;color:#716a61;margin:0 0 2px">${escapeHtml(a.question)}</p>
-<p style="font:15px/1.6 Helvetica,Arial,sans-serif;margin:0 0 14px;white-space:pre-line">${escapeHtml(a.answer)}</p>`).join(''),
-    `Takip kodun ve cevaplarının kopyası. Tahmini hazır olma zamanı: ${due}`);
+    p(`Gizliliğin için cevaplarını ve yol haritanı e-postayla göndermiyoruz. Yol haritanı <a href="${escapeHtml(env.SITE_URL)}" style="color:#253544">therapybridge</a> sayfasındaki <strong>Yolculuğun</strong> bölümünden bu kod ve e-posta adresinle görebilirsin. Bu kodu kimseyle paylaşma.`) +
+    p(`Başvurun ${KEEP_HOURS} saat boyunca saklı ve gizli kalır, ardından silinir.`),
+    `Takip kodun bu e-postada. Tahmini hazır olma zamanı: ${due}`);
   return send(env, {to, subject: 'Başvurun alındı · therapybridge', text, html, key: `confirm-${code}`});
 }
 
@@ -100,19 +94,22 @@ export function sendNewApplicationNotice(env, {replyBy, ref}) {
   return send(env, {to: env.COUNSELOR_EMAIL, subject: 'Yeni başvuru · therapybridge', text, html, key: `notice-${ref}`});
 }
 
-/** To the visitor, when the roadmap is written. */
-export function sendRoadmap(env, {to, reply, createdAt, id = '', version = Date.now()}) {
+/** To the visitor, when the roadmap is written: a notice only, the roadmap itself is on the site. */
+export function sendRoadmap(env, {to, createdAt, id = '', version = Date.now()}) {
   const until = dueText(new Date(createdAt + KEEP_HOURS * 3600e3));
   const text = `Yol haritan hazır
 
-${reply}
+Cevaplarını okudum ve sana özel yol haritanı hazırladım.
 
-Yol haritan ${until} tarihine kadar saklı kalır, ardından silinir. O zamana kadar ${env.SITE_URL} adresindeki "Yolculuğun" bölümünden takip kodun ve e-posta adresinle de görebilirsin.
+Gizliliğin için yol haritanı e-postayla göndermiyoruz. ${env.SITE_URL} adresindeki "Yolculuğun" bölümünden takip kodun ve e-posta adresinle görebilirsin.
+
+Yol haritan ${until} tarihine kadar saklı kalır, ardından silinir.
 
 therapybridge bir acil durum hizmeti değildir. Acil durumlar için 112'yi arayın.`;
   const html = layout('Yol haritan hazır',
-    `<div style="border:1px solid #d9c7b1;background:#fffaf1;padding:18px 20px;margin:0 0 18px;font:16px/1.7 Georgia,serif;white-space:pre-line">${escapeHtml(reply)}</div>` +
-    p(`Yol haritan <strong>${escapeHtml(until)}</strong> tarihine kadar saklı kalır, ardından silinir. O zamana kadar sayfadaki <strong>Yolculuğun</strong> bölümünden takip kodun ve e-posta adresinle de görebilirsin.`),
-    'Cevaplarını okudum; sana özel yol haritan bu e-postada.');
+    p('Cevaplarını okudum ve sana özel yol haritanı hazırladım.') +
+    p(`Gizliliğin için yol haritanı e-postayla göndermiyoruz. <a href="${escapeHtml(env.SITE_URL)}" style="color:#253544">therapybridge</a> sayfasındaki <strong>Yolculuğun</strong> bölümünden takip kodun ve e-posta adresinle görebilirsin.`) +
+    p(`Yol haritan <strong>${escapeHtml(until)}</strong> tarihine kadar saklı kalır, ardından silinir.`),
+    'Yol haritan hazır; sitede takip kodunla görebilirsin.');
   return send(env, {to, subject: 'Yol haritan hazır · therapybridge', text, html, key: `roadmap-${id}-${version}`});
 }

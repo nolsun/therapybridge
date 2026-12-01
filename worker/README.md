@@ -1,5 +1,10 @@
 # therapybridge arka planı (Cloudflare Worker)
 
+> **Not (1 Aralık 2026):** KVKK gereği verilerin yurt dışına çıkmaması kararlaştırıldı. Bu kod, Türkiye'deki bir sunucuya (VPS) uyarlanacak. Şifreleme, doğrulama, e-posta ve test mantığı aynen kullanılacak. Taşınırken şunlara uyulmalı:
+> - Sunucu erişim kayıtlarında IP adresleri en fazla 7 gün tutulmalı (aydınlatma metni böyle söylüyor).
+> - Yedeklerde başvuru verisi bulunmamalı.
+> - E-postalar Türkiye'deki sağlayıcının SMTP sunucusundan gönderilmeli.
+
 Tek bir Worker hem siteyi (`index.html`, `journey/`) hem de API'yi sunar. Henüz Cloudflare'e bağlanmadı; aşağıdaki adımlar yayına alırken yapılacak.
 
 ## Ne yapar

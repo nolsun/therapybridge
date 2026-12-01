@@ -27,6 +27,11 @@ export async function loadApplication(env, id) {
   return sealed ? open(env.ENC_KEY, sealed) : null;
 }
 
+/** Erasure at the visitor's request (KVKK m. 7, m. 11): both keys go at once. */
+export async function deleteApplication(env, id, codeHash) {
+  await Promise.all([env.APPS.delete(`app:${id}`), env.APPS.delete(`code:${codeHash}`)]);
+}
+
 export async function saveReply(env, id, record, reply) {
   const updated = {...record, reply, repliedAt: Date.now()};
   const meta = {createdAt: record.createdAt, replyBy: record.replyBy, state: 'answered'};
