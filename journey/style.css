@@ -615,7 +615,7 @@ dialog#infoDialog.letter .letter-list{margin:calc(var(--rule)*-1) 0 var(--rule);
 dialog#infoDialog.letter #dialogBody a{color:inherit}
 dialog#infoDialog.letter .letter-close{margin-bottom:0}
 dialog#infoDialog.letter .letter-sign{text-align:right;margin:var(--rule) 0 0}
-dialog#infoDialog.letter .letter-sign span{display:block;font-size:38px;font-weight:700;transform:rotate(-4deg);margin-top:4px;padding-right:10px}
+dialog#infoDialog.letter .letter-sign span{display:block;font-size:29px;font-weight:700;transform:rotate(-3deg);margin-top:2px;padding-right:10px}
 dialog#infoDialog.letter .dialog-done{margin-top:var(--rule);padding:0;min-height:0;background:none;border:0;color:#2b3a52;font:600 23px/var(--rule) 'Caveat',cursive;text-decoration:underline;text-underline-offset:4px;gap:6px}
 dialog#infoDialog.letter .dialog-close{color:#2b3a52}
 @media(max-width:600px){dialog#infoDialog.letter{--rule:30px;padding:calc(var(--rule)*1.5) 20px var(--rule) 46px;transform:none}
