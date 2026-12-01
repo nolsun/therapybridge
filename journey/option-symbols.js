@@ -17,6 +17,9 @@ export const optionWalls = {
     // h is set so the seated visitor's head matches the standing one (13.7 units);
     // flip mirrors the drawing so the visitor sits facing the wall.
     desk: {x: -38, y: 14, h: 68, flip: true},
+    // on a right-hand landing (therapybridge/doctors) the desk stands by the wall's back half,
+    // leaving the front corner to the chatting group
+    deskRight: {x: 30, y: -18},
   },
 };
 
@@ -135,17 +138,22 @@ export function symbolMarkup(stageId, question, side = 'left') {
   const wall = optionWalls[stageId];
   if (!wall || !question?.icons) return null;
   const icons = question.icons;
-  const {from: a, to: b, height: H, thickness: T, frame: F, columns, rowGap, floorGap} = wall;
+  const {height: H, thickness: T, frame: F, columns, rowGap, floorGap} = wall;
+  // On a right-hand landing the free back edge is the other one: the wall moves there, against the
+  // landing's back-right edge, still read left to right (a is the back corner, b the right corner).
+  const right = side === 'right';
+  const a = right ? [-wall.to[0], wall.to[1]] : wall.from, b = right ? [-wall.from[0], wall.from[1]] : wall.to;
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const u = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];      // along the wall
-  const back = [-0.9, -0.43].map(v => v * T);                 // wall thickness, away from the visitor
+  const back = [right ? 0.9 : -0.9, -0.43].map(v => v * T);  // wall thickness, away from the visitor
+  const end = right ? b : a;                                  // the end panel that faces the viewer
   const up = (p, h) => [p[0], p[1] - h];
   const add = (p, q) => [p[0] + q[0], p[1] + q[1]];
   const at = (s, h) => [a[0] + u[0] * s, a[1] + u[1] * s - h]; // point on the wall face
 
   const shell =
     `<ellipse cx="${(a[0] + b[0]) / 2}" cy="${(a[1] + b[1]) / 2 + 4}" rx="${len * .52}" ry="9" fill="#8c7252" opacity=".06" transform="rotate(${Math.atan2(u[1], u[0]) * 180 / Math.PI} ${(a[0] + b[0]) / 2} ${(a[1] + b[1]) / 2 + 4})"/>`
-    + poly([a, add(a, back), up(add(a, back), H), up(a, H)], '#dcc9ad')                 // left end
+    + poly([end, add(end, back), up(add(end, back), H), up(end, H)], '#dcc9ad')         // near end
     + poly([up(a, H), up(add(a, back), H), up(add(b, back), H), up(b, H)], '#f7eddc')   // top
     + poly([a, b, up(b, H), up(a, H)], '#efe2cc')                                       // face
     + poly([a, b, up(b, 6), up(a, 6)], '#d9c6a8')                                       // skirting
@@ -169,7 +177,8 @@ export function symbolMarkup(stageId, question, side = 'left') {
     </g>`;
   }).join('');
 
-  return `<g class="option-symbols" data-question="${wall.question}">${shell}${pictures}${deskMarkup(stageId, wall)}</g>`;
+  const desk = wall.desk && right ? {...wall, desk: {...wall.desk, x: -wall.desk.x, flip: !wall.desk.flip, ...wall.deskRight}} : wall;
+  return `<g class="option-symbols" data-question="${wall.question}">${shell}${pictures}${deskMarkup(stageId, desk)}</g>`;
 }
 
 // A front-view bookcase drawing laid onto the back edge that the stairs leave free

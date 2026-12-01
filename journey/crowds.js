@@ -54,8 +54,8 @@ const baseLayouts = {
 // therapybridge/doctors (<html data-variant="doctors">): the same landings with doctors in the groups.
 const doctorsLayouts = {
   period: {group: null},                                                 // stop 1: only the visitor, the desk and the coat stand (user's choice)
-  // here the wall landing is a right-hand one, and the wall is not mirrored: the group moves to the free side
-  today: {art: 'doctors-group-3', group: [-72, 4], plant: null},
+  // a right-hand landing here: the wall leans on the back-right edge, the group stands in the free front corner
+  today: {art: 'doctors-group-3', group: [-74, 38], plant: null},
 };
 const isDoctors = globalThis.document?.documentElement.dataset.variant === 'doctors';
 export const landingLayouts = Object.fromEntries(Object.entries(baseLayouts).map(([id, layout]) =>
