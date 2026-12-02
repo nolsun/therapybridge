@@ -624,3 +624,7 @@ html.free-scroll{scroll-snap-type:none}
 #world.coated.waving .main-person .coat-wave{animation:wave-sway .5s ease-in-out 4 alternate}
 .walking .coat-wave{display:none}
 @media(prefers-reduced-motion:reduce){#world.coated.waving .main-person .coat-wave{animation:none}}
+.main-person .coat-reading{opacity:0;transition:opacity .4s ease}
+#world.coated.reading .main-person .coat-reading{opacity:1}
+#world.coated.reading .main-person .reading-pose{opacity:0}
+.walking .coat-reading{display:none}
