@@ -245,7 +245,7 @@ function visitor(x,y){
   el('image',{href:new URL('./assets/visitor-coat-wave.png',import.meta.url).href,x:-34.2,y:-95.2,width:68.4,height:102.6,class:'coat-wave'},facing);
   el('image',{href:new URL('./assets/visitor-coat-reading.png',import.meta.url).href,x:-22.8,y:-90.2,width:46.9,height:93,class:'coat-reading'},facing);}
  const crop=el('svg',{x:-43,y:-84,width:86,height:86,viewBox:'0 0 443.5 443.5',overflow:'hidden',class:'walk-pose'},facing);
- el('image',{href:new URL('./assets/walker-pastel.png',import.meta.url).href,width:1774,height:887},crop);
+ el('image',{href:new URL('./assets/walker-pastel.png',import.meta.url).href,width:1774,height:887,class:'base-walk'},crop);
  // doctors: the same walk in the white coat (walker-coat.png, Canva, frames aligned to the original grid)
  if(document.documentElement.dataset.variant==='doctors')el('image',{href:new URL('./assets/walker-coat.png',import.meta.url).href,width:1774,height:887,class:'coat-walk'},crop);
  return g;

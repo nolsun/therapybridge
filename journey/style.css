@@ -628,3 +628,5 @@ html.free-scroll{scroll-snap-type:none}
 #world.coated.reading .main-person .coat-reading{opacity:1}
 #world.coated.reading .main-person .reading-pose{opacity:0}
 .walking .coat-reading{display:none}
+/* the coat frames don't line up pixel for pixel with the jacket ones: hide the jacket walk entirely */
+#world.coated .walk-pose .base-walk{opacity:0}
