@@ -50,7 +50,7 @@ name = "therapybridge-test"
 
 [[env.test.kv_namespaces]]
 binding = "APPS"
-id = "REPLACE_WITH_TEST_KV_NAMESPACE_ID"
+id = "55cbf0363c104c48ac6b37590eee5f46"
 
 [[env.test.ratelimits]]
 name = "RL_APPLY"
