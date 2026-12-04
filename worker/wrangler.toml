@@ -43,13 +43,16 @@ ACCESS_AUD = ""
 # set with `npx wrangler secret put NAME`; for local runs put them in worker/.dev.vars.
 
 # ---------------------------------------------------------------------------
-# Test deployment for friends: https://therapybridge-test.therapybridge.workers.dev
+# Test deployment for friends: https://therapybridge.app (also therapybridge-test.therapybridge.workers.dev)
 # `npm run deploy:test`. No domain: e-mails go only to the Resend account's own address.
 [env.test]
 name = "therapybridge-test"
 workers_dev = true
 # No preview URLs: only the main address, the one Cloudflare Access protects.
 preview_urls = false
+# therapybridge.app (bought on Cloudflare): the custom domain makes its DNS record and certificate.
+# Cloudflare Access protects therapybridge.app/admin too (same Access app, same AUD).
+routes = [{ pattern = "therapybridge.app", custom_domain = true }]
 
 # Error logs only (e.g. "mail failed: Resend responded 403"); no request logs, so no IP addresses.
 [env.test.observability]
@@ -73,7 +76,7 @@ simple = { limit = 10, period = 60 }
 
 [env.test.vars]
 TEST_MODE = "true"
-SITE_URL = "https://therapybridge-test.therapybridge.workers.dev"
+SITE_URL = "https://therapybridge.app"
 # Resend without a verified domain: this sender, and only to the Resend account's own address.
 MAIL_FROM = "therapybridge <onboarding@resend.dev>"
 # COUNSELOR_EMAIL and RESEND_API_KEY are secrets here (`npx wrangler secret put NAME --env test`),

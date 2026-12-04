@@ -98,7 +98,9 @@ Bu değerler `journey/delivery.js` içinde tanımlı.
 - Barındırma kararı: veriler yurt dışına çıkmayacak (KVKK m. 9; Gmail için de 2019/157 sayılı Kurul kararı). Site ve arka plan Türkiye'deki bir sunucuya taşınacak. Sağlayıcı henüz seçilmedi; Turhost ve Natro önerildi. `worker/` kodu o sunucuya uyarlanacak. Cloudflare yalnızca DNS için kullanılabilir, trafik onun üzerinden geçmemeli.
 
 ## Test yayını: arkadaşlarla deneme (4 Aralık 2026, YAYINDA)
-> **Yayına alındı (4 Aralık 2026):** https://therapybridge-test.therapybridge.workers.dev
+> **Yayına alındı (4 Aralık 2026):** https://therapybridge.app (alan adı Cloudflare'den alındı, Worker'a custom domain olarak bağlı; eski adres https://therapybridge-test.therapybridge.workers.dev de çalışıyor)
+> - Access uygulamasına `therapybridge.app/admin` ve `/admin/*` eklendi (aynı AUD). `_dmarc` TXT kaydı girildi (`p=none`).
+> - Resend'de alan adı doğrulaması kullanıcıda bekliyor. Doğrulanınca `[env.test.vars]` `MAIL_FROM` → `therapybridge <yolharitasi@therapybridge.app>`. Doğrulanmadan değiştirme: bütün e-postalar düşer.
 > - KV (test-APPS) oluşturuldu, id `wrangler.toml`'a yazıldı. ENC_KEY ve CODE_PEPPER secret olarak yüklendi.
 > - Testler: 76 birim + 61 uçtan uca, hepsi geçti. Uçtan uca test için geçici bir `.dev.vars` gerekiyor; test bittikten sonra silinmeli.
 > - Ortam değişkenleri `<...>` işaretleriyle girilmiş. Wrangler'a vermeden önce işaretleri ayıkla (`${V#<}`, `${V%>}`) ya da kullanıcıdan düzeltmesini iste.
