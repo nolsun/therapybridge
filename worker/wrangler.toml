@@ -41,3 +41,33 @@ ACCESS_TEAM_DOMAIN = ""
 ACCESS_AUD = ""
 # Secrets (never in this file): ENC_KEY, CODE_PEPPER, RESEND_API_KEY
 # set with `npx wrangler secret put NAME`; for local runs put them in worker/.dev.vars.
+
+# ---------------------------------------------------------------------------
+# Test deployment for friends: https://therapybridge-test.<account>.workers.dev
+# `npm run deploy:test`. No domain: e-mails go only to the Resend account's own address.
+[env.test]
+name = "therapybridge-test"
+
+[[env.test.kv_namespaces]]
+binding = "APPS"
+id = "REPLACE_WITH_TEST_KV_NAMESPACE_ID"
+
+[[env.test.ratelimits]]
+name = "RL_APPLY"
+namespace_id = "2001"
+simple = { limit = 5, period = 60 }
+
+[[env.test.ratelimits]]
+name = "RL_STATUS"
+namespace_id = "2002"
+simple = { limit = 10, period = 60 }
+
+[env.test.vars]
+TEST_MODE = "true"
+SITE_URL = ""
+# Resend without a verified domain: this sender, and only to the Resend account's own address.
+MAIL_FROM = "therapybridge <onboarding@resend.dev>"
+COUNSELOR_EMAIL = ""
+REPLY_TO = ""
+ACCESS_TEAM_DOMAIN = ""
+ACCESS_AUD = ""

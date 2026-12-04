@@ -119,7 +119,10 @@ async function admin(request, env, path) {
 async function sitePage(request, env) {
   const res = await env.ASSETS.fetch(request);
   if (!(res.headers.get('Content-Type') || '').includes('text/html')) return res;
-  const page = new HTMLRewriter().on('head', {element(head) { head.append('<meta name="truesupport-api" content="/api">', {html: true}); }}).transform(res);
+  const rewriter = new HTMLRewriter().on('head', {element(head) { head.append('<meta name="truesupport-api" content="/api">', {html: true}); }});
+  // test deployment for friends (TEST_MODE=true): a small notice on every page
+  if (env.TEST_MODE === 'true') rewriter.on('body', {element(body) { body.prepend('<p class="test-banner" role="note">Test sürümü · Gerçek kişisel bilgilerini yazma<span class="test-more">. E-posta gönderilmez; takip kodunu not al.</span></p>', {html: true}); }});
+  const page = rewriter.transform(res);
   return withHeaders(page, SITE_HEADERS);
 }
 

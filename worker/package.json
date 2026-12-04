@@ -7,7 +7,8 @@
     "test": "node test/unit.test.mjs && node test/api.test.mjs",
     "test:unit": "node test/unit.test.mjs",
     "keys": "node -e \"const c=require('crypto');console.log('ENC_KEY='+c.randomBytes(32).toString('base64'));console.log('CODE_PEPPER='+c.randomBytes(32).toString('base64'))\"",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "deploy:test": "wrangler deploy --env test"
   },
   "devDependencies": {
     "wrangler": "^4.169.1"
