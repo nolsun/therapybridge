@@ -100,6 +100,7 @@ Bu değerler `journey/delivery.js` içinde tanımlı.
 ## Test yayını: arkadaşlarla deneme (4 Aralık 2026, YAYINDA)
 > **Yayına alındı (4 Aralık 2026):** https://therapybridge.app (alan adı Cloudflare'den alındı, Worker'a custom domain olarak bağlı; eski adres https://therapybridge-test.therapybridge.workers.dev de çalışıyor)
 > - Access uygulamasına `therapybridge.app/admin` ve `/admin/*` eklendi (aynı AUD). `_dmarc` TXT kaydı girildi (`p=none`).
+> - Email Routing: onurguzel@therapybridge.app → merhaba@pskdanonurguzel.com yönlendiriliyor.
 > - Resend'de therapybridge.app doğrulandı (kayıtlar Cloudflare DNS'te, eu-west-1). Gönderen: `therapybridge <onurguzel@therapybridge.app>` (kullanıcının seçimi). Yanıtlar `COUNSELOR_EMAIL`'e gidiyor (REPLY_TO boş).
 > - KV (test-APPS) oluşturuldu, id `wrangler.toml`'a yazıldı. ENC_KEY ve CODE_PEPPER secret olarak yüklendi.
 > - Testler: 76 birim + 61 uçtan uca, hepsi geçti. Uçtan uca test için geçici bir `.dev.vars` gerekiyor; test bittikten sonra silinmeli.
@@ -113,7 +114,7 @@ Bu değerler `journey/delivery.js` içinde tanımlı.
 Kullanıcı siteyi alan adı almadan canlıya alıp eşe dosta denetmek istiyor. Bu aşamada Türkiye sunucusu şart değil, Cloudflare kullanılabilir.
 - Hazır olanlar:
   - `worker/wrangler.toml` → `[env.test]`: Worker adı `therapybridge-test`, adres `therapybridge-test.<hesap>.workers.dev`.
-  - Bu ortamda `TEST_MODE=true`; sayfanın üstünde "Test sürümü" şeridi çıkıyor (`worker/src/index.js` → `sitePage`, CSS: `.test-banner`).
+  - `TEST_MODE` kapalı (kullanıcının isteği, 4 Aralık); açılırsa sayfanın üstünde "Test sürümü" şeridi çıkıyor (`worker/src/index.js` → `sitePage`, CSS: `.test-banner`).
   - Yayın komutu: `npm run deploy:test`.
 - Ortam: `api.cloudflare.com` ağ izinlerine eklendi. `CLOUDFLARE_API_TOKEN` ve `CLOUDFLARE_ACCOUNT_ID` ortam değişkeni olarak kullanıcı tarafından girildi (değerleri yazma, sohbete isteme).
 - Yeni oturumda yapılacaklar (`cd worker`):

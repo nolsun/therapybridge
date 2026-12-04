@@ -75,7 +75,7 @@ namespace_id = "2002"
 simple = { limit = 10, period = 60 }
 
 [env.test.vars]
-TEST_MODE = "true"
+# TEST_MODE = "true" shows a "Test sürümü" banner; turned off at the user's request (4 Dec 2026)
 SITE_URL = "https://therapybridge.app"
 # therapybridge.app is verified in Resend (records on Cloudflare DNS, eu-west-1)
 MAIL_FROM = "therapybridge <onurguzel@therapybridge.app>"
