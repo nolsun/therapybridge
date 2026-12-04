@@ -90,6 +90,20 @@ Bu değerler `journey/delivery.js` içinde tanımlı.
     - Her şey 72 saatte siliniyor, yedek tutulmuyor. IP kayıtları en fazla 7 gün.
 - Barındırma kararı: veriler yurt dışına çıkmayacak (KVKK m. 9; Gmail için de 2019/157 sayılı Kurul kararı). Site ve arka plan Türkiye'deki bir sunucuya taşınacak. Sağlayıcı henüz seçilmedi; Turhost ve Natro önerildi. `worker/` kodu o sunucuya uyarlanacak. Cloudflare yalnızca DNS için kullanılabilir, trafik onun üzerinden geçmemeli.
 
+## Test yayını: arkadaşlarla deneme (4 Aralık 2026, yapılacak)
+Kullanıcı siteyi alan adı almadan canlıya alıp eşe dosta denetmek istiyor. Bu aşamada Türkiye sunucusu şart değil, Cloudflare kullanılabilir.
+- Hazır olanlar:
+  - `worker/wrangler.toml` → `[env.test]`: Worker adı `therapybridge-test`, adres `therapybridge-test.<hesap>.workers.dev`.
+  - Bu ortamda `TEST_MODE=true`; sayfanın üstünde "Test sürümü" şeridi çıkıyor (`worker/src/index.js` → `sitePage`, CSS: `.test-banner`).
+  - Yayın komutu: `npm run deploy:test`.
+- Ortam: `api.cloudflare.com` ağ izinlerine eklendi. `CLOUDFLARE_API_TOKEN` ve `CLOUDFLARE_ACCOUNT_ID` ortam değişkeni olarak kullanıcı tarafından girildi (değerleri yazma, sohbete isteme).
+- Yeni oturumda yapılacaklar (`cd worker`):
+  1. `npx wrangler kv namespace create APPS --env test` → çıkan id'yi `REPLACE_WITH_TEST_KV_NAMESPACE_ID` yerine yaz.
+  2. `npm run keys` ile ENC_KEY ve CODE_PEPPER üret, `npx wrangler secret put ENC_KEY --env test` (ve CODE_PEPPER) ile yükle. Değerleri sohbete ya da repoya yazma.
+  3. `npm run deploy:test`, ardından canlı adreste deneme başvurusu ve `/api/status` kontrolü.
+  4. Sonra kullanıcıyla: `/admin` için Cloudflare Access (Workers → therapybridge-test → Settings → Domains & Routes → workers.dev → Cloudflare Access'i aç; AUD ve ekip alan adını `[env.test.vars]` içine yaz). İsteğe bağlı Resend: alan adı olmadan yalnızca hesap sahibinin adresine gönderir; RESEND_API_KEY'i kullanıcı Cloudflare panelinden secret olarak girer, `COUNSELOR_EMAIL` repoya yazılmadan panelden ya da `--var` ile verilir.
+- KVKK notu: aydınlatma metni Türkiye'de barındırma diyor; test sürümü yurt dışında. Kullanıcıya arkadaşların uydurma cevap ve deneme e-postası kullanması önerildi.
+
 ## Son durum (4 Aralık 2026)
 - Ana site:
   - KVKK metinleri hazır.
