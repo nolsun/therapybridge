@@ -45,6 +45,12 @@ Bu değerler `journey/delivery.js` içinde tanımlı.
   - Yayına çıkmayacak dosyalar kökteki `.assetsignore` dosyasında listeli.
 
 ## therapybridge/doctors (1 Aralık 2026)
+> **Durduruldu (4 Aralık 2026):** Kullanıcı hekim versiyonunu şimdilik bekletiyor, ağırlık ana sitede. Yapılanlar `main`'de duruyor; kullanıcı istemeden bu kısımda çalışma.
+> - Bitenler: 1. ve 2. durak sahneleri, önlük etkileşimi ve önlüklü bütün pozlar.
+> - Kalanlar:
+>   - 3., 4. ve 5. durakların hekim kalabalıkları
+>   - duran önlüklü pozun çantasız olması
+>   - Canva'daki "therapybridge çalışma (dışa aktarma)" tasarımı. Tam çözünürlüklü dışa aktarma bundan yapılıyor; görselleri indirebilmek için `media.canva.com` ve `export-download.canva.com` adresleri bu proje ortamının ağ izinlerine eklendi.
 - TUS'a hazırlanan hekimler ve asistanlar için versiyon. Adresi kullanıcı seçti: `/doctors`. Sayfa `doctors/index.html`, `<html data-variant="doctors">` ile işaretli.
 - Kod ortak: `journey/question-plan.js` içindeki `doctorsPlan()` bu işarete bakıp hekim sorularını veriyor. Ana sitede yapılan her düzeltme iki sayfaya birden yansır.
 - Duraklar:
@@ -84,7 +90,17 @@ Bu değerler `journey/delivery.js` içinde tanımlı.
     - Her şey 72 saatte siliniyor, yedek tutulmuyor. IP kayıtları en fazla 7 gün.
 - Barındırma kararı: veriler yurt dışına çıkmayacak (KVKK m. 9; Gmail için de 2019/157 sayılı Kurul kararı). Site ve arka plan Türkiye'deki bir sunucuya taşınacak. Sağlayıcı henüz seçilmedi; Turhost ve Natro önerildi. `worker/` kodu o sunucuya uyarlanacak. Cloudflare yalnızca DNS için kullanılabilir, trafik onun üzerinden geçmemeli.
 
-## Son durum (30 Kasım 2026)
+## Son durum (4 Aralık 2026)
+- Ana site:
+  - KVKK metinleri hazır.
+  - "Bu alan hakkında" metni yazıldı.
+  - Sadeleştirme yapıldı.
+  - Mobil kaydırma düzeltildi.
+  - Arka plan kodu yazıldı ve test edildi.
+- Barındırma Türkiye'de olacak; sağlayıcı henüz seçilmedi.
+- Hekim versiyonu durduruldu.
+
+## Eski durum (30 Kasım 2026)
 Tasarım tarafı büyük ölçüde tamam. Son yapılanlar:
 - Alt çubukta yalnızca ortalanmış 112 uyarısı var.
 - Bilgi satırı "Yaklaşık 5 dakika · Ücretsiz · Uzman değerlendirmesi ⓘ".
