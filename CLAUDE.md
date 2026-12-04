@@ -90,7 +90,13 @@ Bu değerler `journey/delivery.js` içinde tanımlı.
     - Her şey 72 saatte siliniyor, yedek tutulmuyor. IP kayıtları en fazla 7 gün.
 - Barındırma kararı: veriler yurt dışına çıkmayacak (KVKK m. 9; Gmail için de 2019/157 sayılı Kurul kararı). Site ve arka plan Türkiye'deki bir sunucuya taşınacak. Sağlayıcı henüz seçilmedi; Turhost ve Natro önerildi. `worker/` kodu o sunucuya uyarlanacak. Cloudflare yalnızca DNS için kullanılabilir, trafik onun üzerinden geçmemeli.
 
-## Test yayını: arkadaşlarla deneme (4 Aralık 2026, yapılacak)
+## Test yayını: arkadaşlarla deneme (4 Aralık 2026, YAYINDA)
+> **Yayına alındı (4 Aralık 2026):** https://therapybridge-test.clarinase03.workers.dev
+> - KV (test-APPS) oluşturuldu, id `wrangler.toml`'a yazıldı. ENC_KEY ve CODE_PEPPER secret olarak yüklendi.
+> - Testler: 76 birim + 61 uçtan uca, hepsi geçti. Uçtan uca test için geçici bir `.dev.vars` gerekiyor; test bittikten sonra silinmeli.
+> - Ortam değişkenleri `<...>` işaretleriyle girilmiş. Wrangler'a vermeden önce işaretleri ayıkla (`${V#<}`, `${V%>}`) ya da kullanıcıdan düzeltmesini iste.
+> - Bu ortamın ağı `*.workers.dev` adresine izin vermiyor, bu yüzden canlı kontrolü kullanıcı tarayıcıdan yapıyor.
+> - Sıradakiler: 4. adım (Cloudflare Access, isteğe bağlı Resend).
 Kullanıcı siteyi alan adı almadan canlıya alıp eşe dosta denetmek istiyor. Bu aşamada Türkiye sunucusu şart değil, Cloudflare kullanılabilir.
 - Hazır olanlar:
   - `worker/wrangler.toml` → `[env.test]`: Worker adı `therapybridge-test`, adres `therapybridge-test.<hesap>.workers.dev`.
