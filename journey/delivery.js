@@ -27,6 +27,7 @@ function demo(path, body) {
   if (path === '/applications') { demoEmail = body.email.toLowerCase(); return {ok: true, status: 200, data: {code: DEMO_CODE, validHours: 72}}; }
   const match = body.code === DEMO_CODE && [DEMO_EMAIL, demoEmail].includes(String(body.email).toLowerCase());
   if (path === '/status') return match ? {ok: true, status: 200, data: {state: 'answered', reply: DEMO_REPLY}} : {ok: false, status: 404, data: {}};
+  if (path === '/contact') return {ok: true, status: 200, data: {sent: true}};
   if (path === '/delete') return match ? {ok: true, status: 200, data: {deleted: true}} : {ok: false, status: 404, data: {}};
   return {ok: false, status: 404, data: {}};
 }
@@ -176,4 +177,35 @@ function startCountdown(card, due) {
     time.textContent = `${d ? `${d} gün ` : ''}${two(h)}:${two(m)}:${two(s)}`;
   };
   clearInterval(countdownTimer); tick(); countdownTimer = setInterval(tick, 1000);
+}
+
+// Contact form (footer "İletişim"): sent straight on to the counselor's address, never stored.
+{
+  const dialog = document.querySelector('#contactDialog');
+  if (dialog) {
+    const form = dialog.querySelector('#contact'), status = form.querySelector('.form-status'), done = dialog.querySelector('.contact-done');
+    const intro = dialog.querySelector('.contact-intro');
+    const reset = () => { form.hidden = intro.hidden = false; done.hidden = true; status.textContent = ''; };
+    document.querySelectorAll('[data-open-contact]').forEach(b => b.addEventListener('click', () => { reset(); dialog.showModal(); dialog.scrollTop = 0; }));
+    dialog.querySelectorAll('[data-close-contact]').forEach(b => b.addEventListener('click', () => dialog.close()));
+    dialog.addEventListener('click', e => { if (e.target !== dialog) return; const r = dialog.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close(); });
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const email = form.email.value.trim(), message = form.message.value.trim();
+      if (!EMAIL_PATTERN.test(email)) { status.textContent = 'Lütfen geçerli bir e-posta adresi yaz.'; form.email.focus(); return; }
+      if (message.length < 10) { status.textContent = 'Mesajın biraz kısa; birkaç kelime daha yazar mısın?'; form.message.focus(); return; }
+      if (!form.consent.checked) { status.textContent = 'Mesajını iletebilmemiz için açık rıza kutusunu işaretlemen gerekiyor.'; return; }
+      const button = form.querySelector('button[type=submit]');
+      button.disabled = true; status.textContent = 'Gönderiliyor…';
+      try {
+        const {ok, status: code} = await post('/contact', {email, message, consent: true, website: form.website.value});
+        if (!ok) throw Object.assign(new Error(''), {code});
+        form.reset(); form.hidden = intro.hidden = true; done.hidden = false; status.textContent = '';
+      } catch (err) {
+        status.textContent = err.code === 429 ? 'Çok kısa sürede birden fazla mesaj geldi; lütfen biraz sonra tekrar dene.'
+          : err.code === 400 ? 'Mesajın gönderilemedi; e-posta adresini ve mesajını kontrol eder misin?'
+          : 'Mesajın şu anda gönderilemedi; lütfen daha sonra tekrar dene ya da merhaba@pskdanonurguzel.com adresine yaz.';
+      } finally { button.disabled = false; }
+    });
+  }
 }

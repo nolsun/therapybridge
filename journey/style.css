@@ -774,3 +774,17 @@ dialog.delivery-done .dialog-done-ok .button-arrow{width:18px;height:18px}
 .done-summary h2{margin-bottom:12px}
 .done-summary .tracking-code-inline{font-family:var(--sans);font-style:normal;letter-spacing:1px;color:var(--blue)}
 .done-summary .text-button{font-size:13px;border-bottom:1px solid #9c8c78;padding:6px 0}
+
+/* İletişim formu (footer) */
+#contactDialog{max-height:min(90dvh,860px);overflow-y:auto;overscroll-behavior:contain}
+#contactDialog h2{margin:6px 0 12px}
+#contactDialog .contact-form{margin:18px 0 0}
+#contactDialog textarea{width:100%;padding:14px 16px;border:1px solid #a3917d6b;background:#fffaf12b;font:15px/1.6 var(--sans);color:var(--ink);border-radius:0;resize:vertical;min-height:120px}
+#contactDialog textarea:focus{outline:1px solid var(--blue);outline-offset:3px}
+#contactDialog .consent{margin:8px 0 6px}
+#contactDialog .consent a{text-decoration:underline}
+#contactDialog .contact-form .primary{justify-self:start}
+#contactDialog .contact-done[hidden],#contactDialog .contact-form[hidden],#contactDialog .contact-intro[hidden]{display:none}
+#contactDialog .contact-done p{font-size:15px;color:var(--ink)}
+.site-footer .footer-links button.text-button{cursor:pointer;text-align:left}
+#contactDialog .consent input{width:auto;padding:0;flex:none;margin-top:4px;outline-offset:2px}

@@ -29,11 +29,18 @@ name = "RL_STATUS"
 namespace_id = "1002"
 simple = { limit = 10, period = 60 }
 
+[[ratelimits]]
+name = "RL_CONTACT"
+namespace_id = "1003"
+simple = { limit = 3, period = 60 }
+
 [vars]
 # Fill these in before going live (see README.md and EMAIL.md).
 SITE_URL = "https://therapybridge.example"
 MAIL_FROM = "therapybridge <yolharitasi@therapybridge.example>"
 COUNSELOR_EMAIL = ""
+# Contact form messages go here (the address in the KVKK texts).
+CONTACT_EMAIL = "merhaba@pskdanonurguzel.com"
 # Where visitors' replies go (forward it with Cloudflare Email Routing). See EMAIL.md.
 REPLY_TO = ""
 # Cloudflare Access protects /admin: team domain (xxx.cloudflareaccess.com) and the app's AUD tag.
@@ -74,11 +81,17 @@ name = "RL_STATUS"
 namespace_id = "2002"
 simple = { limit = 10, period = 60 }
 
+[[env.test.ratelimits]]
+name = "RL_CONTACT"
+namespace_id = "2003"
+simple = { limit = 3, period = 60 }
+
 [env.test.vars]
 # TEST_MODE = "true" shows a "Test sürümü" banner; turned off at the user's request (4 Dec 2026)
 SITE_URL = "https://therapybridge.app"
 # therapybridge.app is verified in Resend (records on Cloudflare DNS, eu-west-1)
 MAIL_FROM = "therapybridge <onurguzel@therapybridge.app>"
+CONTACT_EMAIL = "merhaba@pskdanonurguzel.com"
 # COUNSELOR_EMAIL and RESEND_API_KEY are secrets here (`npx wrangler secret put NAME --env test`),
 # so the address stays out of the repository and a deploy doesn't wipe it.
 ACCESS_TEAM_DOMAIN = "benonur.cloudflareaccess.com"

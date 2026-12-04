@@ -3,18 +3,19 @@
 //   POST /api/applications  {email, consent, adult, website, answers[]} -> {code, validHours, replyBy}
 //   POST /api/delete        {code, email}                         -> {deleted}  (visitor erases their application)
 //   POST /api/status        {code, email}                         -> {state, reply?}
+//   POST /api/contact       {email, message, consent, website}    -> {sent}     (contact form -> CONTACT_EMAIL)
 //   GET  /admin, /admin/:id; POST /admin/:id                      (Cloudflare Access)
 import {addWorkingHours} from '../../journey/workdays.js';
 import {newCode, newId, keyedHash, sameText, CODE_PATTERN} from './crypto.js';
 import {saveApplication, findByCode, loadApplication, deleteApplication, KEEP_HOURS} from './store.js';
-import {sendConfirmation, sendNewApplicationNotice} from './mail.js';
+import {sendConfirmation, sendNewApplicationNotice, sendContactMessage} from './mail.js';
 import {adminIdentity} from './access.js';
 import {adminList, adminDetail, adminReply} from './admin.js';
 import {normaliseEmail, cleanAnswers, domainTakesMail, text, LIMITS} from './validate.js';
 import {SITE_HEADERS, withHeaders} from './headers.js';
 
 const REPLY_HOURS = 24;          // working hours, same rule as the countdown on the page
-const CONSENT_VERSION = '1.1';
+const CONSENT_VERSION = '1.2';
 const VARIANTS = new Set(['main', 'doctors']);   // which page the application came from (/, /doctors)   // aydinlatma-metni.html / acik-riza-metni.html "Sürüm"
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
@@ -74,6 +75,27 @@ async function apply(request, env, ctx) {
     sendNewApplicationNotice(env, {replyBy, ref: id}),
   ]).then(results => results.forEach((r, i) => r.status === 'rejected' && console.error(`mail failed (${i ? 'counselor notice' : 'visitor confirmation'}):`, r.reason?.message))));
   return json({code, validHours: KEEP_HOURS, replyBy: new Date(replyBy).toISOString()});
+}
+
+// contact form: sent straight on, never stored
+const CONTACT_MESSAGE = {min: 10, max: 3000};
+async function contact(request, env) {
+  if (await limited(env.RL_CONTACT, request)) return json({message: 'Çok fazla deneme'}, 429);
+  const {body, error} = await readJson(request);
+  if (error) return error;
+  if (body.website) return json({sent: true});                     // honeypot: look the same, send nothing
+  const email = normaliseEmail(body.email);
+  const message = text(body.message).replace(/\r\n?/g, '\n').trim();
+  if (!email) return json({message: 'Geçersiz e-posta', field: 'email'}, 400);
+  if (message.length < CONTACT_MESSAGE.min || message.length > CONTACT_MESSAGE.max) return json({message: 'Mesaj uzunluğu uygun değil', field: 'message'}, 400);
+  if (body.consent !== true) return json({message: 'Açık rıza gerekli', field: 'consent'}, 400);
+  try {
+    await sendContactMessage(env, {from: email, message, ref: newId()});
+  } catch (err) {
+    console.error('contact mail failed:', err?.message);
+    return json({message: 'Mesaj şu anda gönderilemedi'}, 502);
+  }
+  return json({sent: true});
 }
 
 // code + e-mail -> {link, codeHash}, or null. Same answer for a wrong code and a wrong e-mail.
@@ -136,6 +158,7 @@ export default {
         if (path === '/api/applications') return await apply(request, env, ctx);
         if (path === '/api/status') return await status(request, env);
         if (path === '/api/delete') return await erase(request, env);
+        if (path === '/api/contact') return await contact(request, env);
         return json({message: 'Bulunamadı'}, 404);
       }
       if (path === '/admin' || path.startsWith('/admin/')) return withHeaders(await admin(request, env, path), {'X-Robots-Tag': 'noindex, nofollow'});

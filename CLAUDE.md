@@ -42,7 +42,7 @@ Bu değerler `journey/delivery.js` içinde tanımlı.
   - E-posta için Resend, yönetim sayfası girişi için Cloudflare Access kullanılıyor. Yeni başvuruda danışmana içeriksiz bildirim gidiyor.
   - Yerelde çalıştırmak için: `cd worker && npm install && npm run dev`, ardından `npm test`.
   - Yayına alma adımları `worker/README.md` içinde. E-postaların spama düşmemesi için gereken DNS kayıtları ve Resend ayarları `worker/EMAIL.md` içinde.
-  - Güvenlik testleri `npm test` ile çalışıyor: 80 birim + 61 uçtan uca kontrol.
+  - Güvenlik testleri `npm test` ile çalışıyor: 85 birim + 64 uçtan uca kontrol (uçtan uca için geçici `.dev.vars`: ENC_KEY, CODE_PEPPER, ADMIN_DEV_BYPASS=true, DEV_LOG_MAIL=true).
   - Yayına çıkmayacak dosyalar kökteki `.assetsignore` dosyasında listeli.
 
 ## therapybridge/doctors (1 Aralık 2026)
@@ -89,6 +89,8 @@ Bu değerler `journey/delivery.js` içinde tanımlı.
     - **Sürüm 1.1 (4 Aralık 2026, kullanıcının kararı):** Yol haritası, ziyaretçinin cevaplarıyla birlikte herkese e-postayla gidiyor (`mail.js` → `sendRoadmap`). Seçmeli yapılması önerildi, kullanıcı "herkese" dedi. Bu aktarımın dayanağı açık rıza (m. 9/6). Onay kutusu metni, aydınlatma metni ve açık rıza metni bunu söylüyor: e-posta sağlayıcısı yurt dışında olabilir ve e-postadaki kopya 72 saatte silinmez. `CONSENT_VERSION = '1.1'`.
     - Başvuru onayı e-postasında takip kodu ve cevapların kopyası var ("Cevaplarımı indir" düğmesi kullanıcının isteğiyle kaldırıldı, 4 Aralık). Danışman bildirimi içeriksiz.
     - Giriş ekranındaki "Bu yolculuk hakkında" paneli kaldırıldı; bilgi satırı artık düz metin.
+    - **Sürüm 1.2 (4 Aralık 2026):** Footer'da "İletişim" → `#contactDialog` formu (e-posta, mesaj, açık rıza kutusu, `website` tuzağı). `POST /api/contact` mesajı saklamadan `CONTACT_EMAIL`'e (merhaba@pskdanonurguzel.com) gönderir, Reply-To gönderen; `RL_CONTACT` 3/dk. Aydınlatma ve açık rıza metinlerinde iletişim formu bölümü var. `CONSENT_VERSION = '1.2'`.
+    - E-postaların başında sitenin logosu ve yazısı tek görsel (`journey/assets/email-wordmark.png`, sitedeki `.header .brand` ekran görüntüsünden), altında footer satırı "© 2026 therapybridge · ücretsiz ve gönüllü bir girişimdir" (site footer'ı da aynı).
     - Aydınlatma ve açık rıza metinleri sayfadan ayrılmadan `#legalDialog` penceresinde açılıyor (app.js, metin dosyadan fetch ile alınıyor). "Başvurun alındı" da pencere (`#doneDialog`); sayfada kısa özet ve "Ayrıntıları göster" kalıyor.
     - Test ortamında ziyaretçiye e-posta gitmiyor: Resend 403 (alan adı doğrulanmadı, yalnızca hesap sahibinin adresine gidiyor). Çözüm alan adı almak ve Resend'de doğrulamak.
     - Test ortamında Workers Logs açık, yalnızca hata kayıtları tutuluyor (`invocation_logs = false`, IP yok). Mail hatası: `mail failed:` / `roadmap mail failed:` + Resend durum kodu.

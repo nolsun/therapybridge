@@ -21,6 +21,9 @@ for (const path of ['/CLAUDE.md', '/worker/wrangler.toml', '/.claude/memory/back
 }
 
 // validation
+check('iletişim formu: geçerli mesaj → gönderildi', (await post('/api/contact', {email: 'yazan@ornek.com', message: 'Merhaba, bir sorum olacaktı.', consent: true})).status === 200);
+check('iletişim formu: açık rıza yoksa → 400', (await post('/api/contact', {email: 'yazan@ornek.com', message: 'Merhaba, bir sorum olacaktı.', consent: false})).status === 400);
+check('iletişim formu: çok kısa mesaj → 400', (await post('/api/contact', {email: 'yazan@ornek.com', message: 'kısa', consent: true})).status === 400);
 check('missing consent → 400', (await post('/api/applications', {email: 'a@b.com', consent: false, adult: true, answers})).status === 400);
 check('18 yaş onayı yoksa → 400', (await post('/api/applications', {email: 'a@b.com', consent: true, answers})).status === 400);
 check('yaş onayı "true" metni (boolean değil) → 400', (await post('/api/applications', {email: 'a@b.com', consent: true, adult: 'true', answers})).status === 400);
