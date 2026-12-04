@@ -80,10 +80,12 @@ export function initDelivery({answers, summaryItems, onChange}) {
       // a copy of the answers, made in the browser: it never touches a server
       for (const field of form.querySelectorAll('input')) field.disabled = true;
       root.querySelector('.delivery-ask').hidden = true;
-      done.hidden = false;
+      // the confirmation opens as a window; the page keeps a short summary that can reopen it
+      const summary = root.querySelector('.done-summary');
+      summary.querySelector('.tracking-code-inline').textContent = data.code;
+      summary.hidden = false;
       root.querySelector('.restart').hidden = false;
-      root.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth'});
-      done.focus({preventScroll: true});
+      done.showModal(); done.scrollTop = 0;
     } catch (err) {
       button.disabled = false;
       if (err.field === 'email') { status.textContent = 'Bu e-posta adresine ulaşılamıyor gibi görünüyor; lütfen adresi kontrol et.'; form.email.focus(); return; }
@@ -92,6 +94,14 @@ export function initDelivery({answers, summaryItems, onChange}) {
         : 'Başvuru sistemine şu anda ulaşılamıyor; lütfen daha sonra tekrar dene.';
     }
   });
+
+  // confirmation window: closes with ✕, Tamam, Esc or a tap outside; the summary on the page reopens it
+  {
+    const done = root.querySelector('.delivery-done');
+    done.querySelectorAll('[data-close-done]').forEach(b => b.addEventListener('click', () => done.close()));
+    done.addEventListener('click', e => { if (e.target !== done) return; const r = done.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) done.close(); });
+    root.querySelector('[data-reopen-done]').addEventListener('click', () => { done.showModal(); done.scrollTop = 0; });
+  }
 
   // tracking dialog: opened from the header, shows the roadmap for a valid code + e-mail
   const dialog = document.querySelector('#trackDialog');

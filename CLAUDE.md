@@ -89,6 +89,8 @@ Bu değerler `journey/delivery.js` içinde tanımlı.
     - **Sürüm 1.1 (4 Aralık 2026, kullanıcının kararı):** Yol haritası, ziyaretçinin cevaplarıyla birlikte herkese e-postayla gidiyor (`mail.js` → `sendRoadmap`). Seçmeli yapılması önerildi, kullanıcı "herkese" dedi. Bu aktarımın dayanağı açık rıza (m. 9/6). Onay kutusu metni, aydınlatma metni ve açık rıza metni bunu söylüyor: e-posta sağlayıcısı yurt dışında olabilir ve e-postadaki kopya 72 saatte silinmez. `CONSENT_VERSION = '1.1'`.
     - Başvuru onayı e-postasında takip kodu ve cevapların kopyası var ("Cevaplarımı indir" düğmesi kullanıcının isteğiyle kaldırıldı, 4 Aralık). Danışman bildirimi içeriksiz.
     - Giriş ekranındaki "Bu yolculuk hakkında" paneli kaldırıldı; bilgi satırı artık düz metin.
+    - Aydınlatma ve açık rıza metinleri sayfadan ayrılmadan `#legalDialog` penceresinde açılıyor (app.js, metin dosyadan fetch ile alınıyor). "Başvurun alındı" da pencere (`#doneDialog`); sayfada kısa özet ve "Ayrıntıları göster" kalıyor.
+    - Test ortamında ziyaretçiye e-posta gitmiyor: Resend 403 (alan adı doğrulanmadı, yalnızca hesap sahibinin adresine gidiyor). Çözüm alan adı almak ve Resend'de doğrulamak.
     - Test ortamında Workers Logs açık, yalnızca hata kayıtları tutuluyor (`invocation_logs = false`, IP yok). Mail hatası: `mail failed:` / `roadmap mail failed:` + Resend durum kodu.
     - Kullanıcıya metinleri yayından önce bir KVKK avukatına kontrol ettirmesi önerildi.
     - Ziyaretçi "Yolculuğun" bölümünden başvurusunu silebiliyor (`/api/delete`).

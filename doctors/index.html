@@ -36,8 +36,14 @@
 </form>
 </div>
 
-<div class="delivery-done" hidden tabindex="-1">
+<div class="done-summary" hidden>
 <h2>Başvurun alındı</h2>
+<p class="choice-help">Takip kodun: <strong class="tracking-code-inline" translate="no"></strong></p>
+<button type="button" class="text-button" data-reopen-done>Ayrıntıları göster</button>
+</div>
+<dialog class="delivery-done" id="doneDialog" aria-labelledby="doneTitle"><button type="button" class="dialog-close" data-close-done aria-label="Pencereyi kapat">✕</button>
+<span class="small-label">therapybridge</span>
+<h2 id="doneTitle">Başvurun alındı</h2>
 <p class="choice-help">Teşekkür ederim. Cevaplarını okuyup yol haritanı hazırlayacağım; hazır olduğunda <strong class="done-email"></strong> adresine bir bildirim gelecek.</p>
 <div class="code-card">
 <div class="countdown">
@@ -52,7 +58,8 @@
 <p>Cevaplarının bir kopyasını e-posta adresine gönderdik. Yol haritan hazır olduğunda onu da e-postayla göndereceğiz; sayfanın üstündeki <strong>Yolculuğun</strong> bölümünden bu kodu ve e-posta adresini girerek de görebilirsin. Bu kodu bir yere not et ve kimseyle paylaşma.</p>
 <p>Cevapların ve yol haritan <strong class="code-hours">72</strong> saat boyunca saklı ve gizli kalır, ardından silinir. İstersen daha önce de "Yolculuğun" bölümünden silebilirsin.</p>
 </div>
-</div>
+<button type="button" class="primary dialog-done-ok" data-close-done>Tamam <svg class="button-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+</dialog>
 
 
 <button class="text-button restart" hidden>Yolun başına dön <span aria-hidden="true">↺</span></button>

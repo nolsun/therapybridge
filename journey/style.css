@@ -764,3 +764,13 @@ body:has(.follow-up.open) .progress{display:none}
 #legalDialog .legal-body a{color:var(--ink)}
 #legalDialog>.primary{margin-top:20px}
 @media (max-width:560px){#legalDialog .legal-body table,#legalDialog .legal-body thead,#legalDialog .legal-body tbody,#legalDialog .legal-body tr,#legalDialog .legal-body th,#legalDialog .legal-body td{display:block}#legalDialog .legal-body th{border-bottom:0}#legalDialog .legal-body td{border-top:0}}
+
+/* "Başvurun alındı" pencere olarak */
+dialog.delivery-done{max-width:560px;max-height:min(90dvh,860px);overflow-y:auto;overscroll-behavior:contain}
+dialog.delivery-done h2{margin:6px 0 14px}
+dialog.delivery-done .dialog-done-ok{margin-top:22px}
+dialog.delivery-done .dialog-done-ok .button-arrow{width:18px;height:18px}
+.done-summary[hidden]{display:none}
+.done-summary h2{margin-bottom:12px}
+.done-summary .tracking-code-inline{font-family:var(--sans);font-style:normal;letter-spacing:1px;color:var(--blue)}
+.done-summary .text-button{font-size:13px;border-bottom:1px solid #9c8c78;padding:6px 0}
