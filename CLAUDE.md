@@ -98,7 +98,8 @@ Bu değerler `journey/delivery.js` içinde tanımlı.
 > - Bu ortamın ağı `*.workers.dev` adresine izin vermiyor, bu yüzden canlı kontrolü kullanıcı tarayıcıdan yapıyor.
 > - Hesabın workers.dev alt alan adı `therapybridge` olarak değiştirildi (4 Aralık). Önizleme adresleri kapalı (`preview_urls = false`).
 > - Test ortamında `COUNSELOR_EMAIL` ve `RESEND_API_KEY` secret olarak tutuluyor, `wrangler.toml`'da yok. Böylece adres repoya girmiyor ve yayın onu silmiyor.
-> - Kullanıcı Resend kurmayı ve Zero Trust'ı (Access) açmayı seçti. Zero Trust kurulumu panelden yapılacak; ardından AUD ve ekip alan adı `[env.test.vars]`'a yazılıp yeniden yayınlanacak.
+> - Access kuruldu (4 Aralık): "therapybridge admin (test)" uygulaması `/admin` ve `/admin/*` yollarını koruyor. Giriş tek kullanımlık kodla yapılıyor; "yalnizca ben" kuralı yalnızca kullanıcının Claude hesabındaki adresine izin veriyor. Ekip alanı ve AUD `[env.test.vars]` içinde.
+> - Resend: kullanıcı hesap açıp `RESEND_API_KEY`'i panelden secret olarak girecek. `COUNSELOR_EMAIL`, kullanıcı adresi söyleyince `wrangler secret put` ile girilecek.
 Kullanıcı siteyi alan adı almadan canlıya alıp eşe dosta denetmek istiyor. Bu aşamada Türkiye sunucusu şart değil, Cloudflare kullanılabilir.
 - Hazır olanlar:
   - `worker/wrangler.toml` → `[env.test]`: Worker adı `therapybridge-test`, adres `therapybridge-test.<hesap>.workers.dev`.

@@ -72,5 +72,5 @@ SITE_URL = "https://therapybridge-test.therapybridge.workers.dev"
 MAIL_FROM = "therapybridge <onboarding@resend.dev>"
 # COUNSELOR_EMAIL and RESEND_API_KEY are secrets here (`npx wrangler secret put NAME --env test`),
 # so the address stays out of the repository and a deploy doesn't wipe it.
-ACCESS_TEAM_DOMAIN = ""
-ACCESS_AUD = ""
+ACCESS_TEAM_DOMAIN = "benonur.cloudflareaccess.com"
+ACCESS_AUD = "1e13c7c3a63c1386b0bdd52f39a32bd9725c8b4e23b8d4a8d5cd11427a68a6f7"
