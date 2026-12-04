@@ -51,6 +51,12 @@ workers_dev = true
 # No preview URLs: only the main address, the one Cloudflare Access protects.
 preview_urls = false
 
+# Error logs only (e.g. "mail failed: Resend responded 403"); no request logs, so no IP addresses.
+[env.test.observability]
+enabled = true
+[env.test.observability.logs]
+invocation_logs = false
+
 [[env.test.kv_namespaces]]
 binding = "APPS"
 id = "55cbf0363c104c48ac6b37590eee5f46"

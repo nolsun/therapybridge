@@ -78,7 +78,6 @@ export function initDelivery({answers, summaryItems, onChange}) {
       // reply countdown: 24 working hours (the server's replyBy when it sends one)
       startCountdown(card, data.replyBy ? new Date(data.replyBy) : addWorkingHours(new Date(), 24));
       // a copy of the answers, made in the browser: it never touches a server
-      done.querySelector('.download-answers').onclick = () => downloadAnswers(items, data.code);
       for (const field of form.querySelectorAll('input')) field.disabled = true;
       root.querySelector('.delivery-ask').hidden = true;
       done.hidden = false;
@@ -150,18 +149,6 @@ export function initDelivery({answers, summaryItems, onChange}) {
       trackStatus.textContent = 'Başvuru sistemine şu anda ulaşılamıyor; lütfen daha sonra tekrar dene.';
     }
   });
-}
-
-// A plain-text copy of the answers, built and saved in the browser (Blob + download link).
-function downloadAnswers(items, code) {
-  const when = new Date().toLocaleString('tr-TR', {timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'});
-  const text = ['therapybridge · cevaplarım', `Gönderim: ${when}`, `Takip kodu: ${code}`, '',
-    ...items.flatMap(item => [item.question, item.answer, '']),
-    'Bu dosya yalnızca senin cihazına kaydedildi; hiçbir sunucuya gönderilmedi.'].join('\r\n');
-  const url = URL.createObjectURL(new Blob(['\ufeff' + text], {type: 'text/plain;charset=utf-8'}));
-  const link = Object.assign(document.createElement('a'), {href: url, download: 'therapybridge-cevaplarim.txt'});
-  document.body.append(link); link.click(); link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 // Counts down to the reply deadline every second; days appear when it is more than 24 h away

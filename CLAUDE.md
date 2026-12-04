@@ -87,7 +87,9 @@ Bu değerler `journey/delivery.js` içinde tanımlı.
   - Metinlerin verdiği sözler kodda karşılıklı olmalı. Bunlardan birini değiştiren, metni de güncellemeli:
     - Aydınlatma notu onaysız. 18 yaş onayı ve açık rıza iki ayrı kutu (KVKK 2026/347 ilke kararı).
     - **Sürüm 1.1 (4 Aralık 2026, kullanıcının kararı):** Yol haritası, ziyaretçinin cevaplarıyla birlikte herkese e-postayla gidiyor (`mail.js` → `sendRoadmap`). Seçmeli yapılması önerildi, kullanıcı "herkese" dedi. Bu aktarımın dayanağı açık rıza (m. 9/6). Onay kutusu metni, aydınlatma metni ve açık rıza metni bunu söylüyor: e-posta sağlayıcısı yurt dışında olabilir ve e-postadaki kopya 72 saatte silinmez. `CONSENT_VERSION = '1.1'`.
-    - Başvuru onayı e-postasında cevaplar yok, yalnızca takip kodu var. Danışman bildirimi içeriksiz.
+    - Başvuru onayı e-postasında takip kodu ve cevapların kopyası var ("Cevaplarımı indir" düğmesi kullanıcının isteğiyle kaldırıldı, 4 Aralık). Danışman bildirimi içeriksiz.
+    - Giriş ekranındaki "Bu yolculuk hakkında" paneli kaldırıldı; bilgi satırı artık düz metin.
+    - Test ortamında Workers Logs açık, yalnızca hata kayıtları tutuluyor (`invocation_logs = false`, IP yok). Mail hatası: `mail failed:` / `roadmap mail failed:` + Resend durum kodu.
     - Kullanıcıya metinleri yayından önce bir KVKK avukatına kontrol ettirmesi önerildi.
     - Ziyaretçi "Yolculuğun" bölümünden başvurusunu silebiliyor (`/api/delete`).
     - Her şey 72 saatte siliniyor, yedek tutulmuyor. IP kayıtları en fazla 7 gün.

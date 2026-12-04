@@ -709,7 +709,7 @@ body.header-pinned{padding-top:0}
 .layout{flex:1;min-height:0;width:100%;margin:0 auto var(--bar-h,35px);align-items:stretch}
 .visual,body:not(.header-pinned) .visual,body.header-pinned .visual{position:relative;top:auto;height:auto;min-height:0}
 .story{height:100%;overflow:hidden;position:relative}
-.story .intro,.story .question-section,.story .room-section{height:var(--stage-h,100%);min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.story .intro,.story .question-section,.story .room-section{height:var(--stage-h,100%);min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .story .intro,.story .question-section{justify-content:flex-start;justify-content:safe center}
 @media(max-width:900px){
   .layout{display:flex;flex-direction:column}
@@ -743,3 +743,7 @@ body.header-pinned{padding-top:0}
   .follow-up-sheet textarea:focus{outline:2px solid var(--blue);outline-offset:1px}
   .follow-up-sheet .follow-up-done{justify-self:stretch;min-height:46px;padding:12px 22px;border:0;border-radius:4px;background:var(--blue);color:var(--white);font:500 15px var(--sans);letter-spacing:.2px}
 }
+/* while the note is open nothing sits over it: the bottom bar steps aside */
+body:has(.follow-up.open) .progress{display:none}
+/* the intro info line is plain text now (no sheet) */
+.meta-line{cursor:default}.meta-line:hover span:not(.meta-info){color:inherit}

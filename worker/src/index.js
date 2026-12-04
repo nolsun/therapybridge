@@ -70,7 +70,7 @@ async function apply(request, env, ctx) {
   await saveApplication(env, {id, codeHash, emailHash, record: {email, answers, variant, createdAt, replyBy, reply: '', repliedAt: 0, consent: {version: CONSENT_VERSION, at: createdAt, adult: true}}});
   // e-mails go out after the answer, so a slow mail service never delays the visitor
   ctx.waitUntil(Promise.allSettled([
-    sendConfirmation(env, {to: email, code, replyBy}),
+    sendConfirmation(env, {to: email, code, replyBy, answers}),
     sendNewApplicationNotice(env, {replyBy, ref: id}),
   ]).then(results => results.forEach(r => r.status === 'rejected' && console.error('mail failed:', r.reason?.message))));
   return json({code, validHours: KEEP_HOURS, replyBy: new Date(replyBy).toISOString()});
