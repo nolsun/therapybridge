@@ -60,7 +60,7 @@ export function sendConfirmation(env, {to, code, replyBy}) {
   const due = dueText(new Date(replyBy));
   const text = `Başvurun alındı
 
-Teşekkür ederim. Cevaplarını okuyup yol haritanı hazırlayacağım. Hazır olduğunda sana yeniden e-posta ile haber vereceğim.
+Teşekkür ederiz. Cevaplarını okuyup yol haritanı hazırlayacağız. Hazır olduğunda sana yeniden e-posta ile haber vereceğiz.
 
 Takip kodun: ${code}
 Tahmini hazır olma zamanı: ${due}
@@ -71,7 +71,7 @@ Başvurun ${KEEP_HOURS} saat boyunca saklı ve gizli kalır, ardından silinir.
 
 therapybridge bir acil durum hizmeti değildir. Acil durumlar için 112'yi arayın.`;
   const html = layout('Başvurun alındı',
-    p('Teşekkür ederim. Cevaplarını okuyup yol haritanı hazırlayacağım. Hazır olduğunda sana yeniden e-posta ile haber vereceğim.') +
+    p('Teşekkür ederiz. Cevaplarını okuyup yol haritanı hazırlayacağız. Hazır olduğunda sana yeniden e-posta ile haber vereceğiz.') +
     `<div style="border:1px solid #d9c7b1;background:#fffaf1;padding:16px 18px;margin:0 0 18px">
 <p style="font:11px Helvetica,Arial,sans-serif;letter-spacing:2px;color:#716a61;margin:0 0 6px">TAKİP KODUN</p>
 <p style="font:600 20px ui-monospace,Menlo,monospace;letter-spacing:2px;margin:0 0 12px">${escapeHtml(code)}</p>
@@ -99,7 +99,7 @@ export function sendRoadmap(env, {to, createdAt, id = '', version = Date.now()})
   const until = dueText(new Date(createdAt + KEEP_HOURS * 3600e3));
   const text = `Yol haritan hazır
 
-Cevaplarını okudum ve sana özel yol haritanı hazırladım.
+Cevaplarını okuduk ve sana özel yol haritanı hazırladık.
 
 Gizliliğin için yol haritanı e-postayla göndermiyoruz. ${env.SITE_URL} adresindeki "Yolculuğun" bölümünden takip kodun ve e-posta adresinle görebilirsin.
 
@@ -107,7 +107,7 @@ Yol haritan ${until} tarihine kadar saklı kalır, ardından silinir.
 
 therapybridge bir acil durum hizmeti değildir. Acil durumlar için 112'yi arayın.`;
   const html = layout('Yol haritan hazır',
-    p('Cevaplarını okudum ve sana özel yol haritanı hazırladım.') +
+    p('Cevaplarını okuduk ve sana özel yol haritanı hazırladık.') +
     p(`Gizliliğin için yol haritanı e-postayla göndermiyoruz. <a href="${escapeHtml(env.SITE_URL)}" style="color:#253544">therapybridge</a> sayfasındaki <strong>Yolculuğun</strong> bölümünden takip kodun ve e-posta adresinle görebilirsin.`) +
     p(`Yol haritan <strong>${escapeHtml(until)}</strong> tarihine kadar saklı kalır, ardından silinir.`),
     'Yol haritan hazır; sitede takip kodunla görebilirsin.');

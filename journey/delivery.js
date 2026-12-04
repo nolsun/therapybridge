@@ -14,7 +14,7 @@ const DEMO = !document.querySelector('meta[name="truesupport-api"]') &&
 export const DEMO_CODE = 'TEST-2345-ABCD-WXYZ', DEMO_EMAIL = 'test@ornek.com';
 const DEMO_REPLY = `Merhaba,
 
-Cevaplarını okudum, paylaştığın için teşekkür ederim. Bu bir örnek yol haritasıdır; gerçek yol haritan cevaplarına göre hazırlanacak.
+Cevaplarını okuduk, paylaştığın için teşekkür ederiz. Bu bir örnek yol haritasıdır; gerçek yol haritan cevaplarına göre hazırlanacak.
 
 1. İlk adım: Seni en çok zorlayan konuyu kısa bir not olarak yaz. Görüşmede nereden başlayacağını bilmek işini kolaylaştırır.
 2. Terapistle tanışma: İlk görüşmede sürecin nasıl ilerleyeceğini, ne kadar süreceğini ve ücretlendirmeyi sormaktan çekinme.
@@ -141,7 +141,7 @@ export function initDelivery({answers, summaryItems, onChange}) {
       if (!ok) { trackStatus.textContent = 'Bu kod ve e-posta adresiyle bir yol haritası bulunamadı ya da 72 saatlik süresi doldu.'; return; }
       lookedUp = {code, email};
       deleteBox.hidden = false;
-      if (data.state !== 'answered') { trackStatus.textContent = 'Başvurun elimde; yol haritan hazır olduğunda burada görünecek ve e-postana bir bildirim gelecek.'; return; }
+      if (data.state !== 'answered') { trackStatus.textContent = 'Başvurun elimizde; yol haritan hazır olduğunda burada görünecek ve e-postana bir bildirim gelecek.'; return; }
       trackStatus.textContent = '';
       result.querySelector('.reply-text').textContent = data.reply;   // text only, never HTML
       showForm(false);
