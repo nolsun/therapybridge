@@ -634,3 +634,19 @@ html.free-scroll{scroll-snap-type:none}
 /* test deployment only (worker TEST_MODE=true injects it) */
 .test-banner{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;margin:0;padding:3px 12px;border-radius:0 0 10px 10px;background:#b9797d;color:#fffaf1;font:600 10.5px/1.4 var(--sans);letter-spacing:.2px;text-align:center;width:max-content;max-width:calc(100% - 24px);pointer-events:none;box-shadow:0 2px 8px #25354426}
 @media(max-width:900px){.test-banner{font-size:9.5px;padding:2px 10px}.test-banner .test-more{display:none}}
+/* phones: the first screen fills the screen exactly, whatever the phone or the state of the
+   browser bars. Height up to the *large* viewport (bars collapsed), so the first question never
+   peeks in below; the content is centred in the part that is always visible (small viewport,
+   minus the bottom 112 bar), and the heading grows a little on taller phones. */
+@media(max-width:900px){
+  .intro{
+    --bar: 30px;
+    min-height:calc(100vh - 75px - var(--scene-height));
+    min-height:calc(100lvh - 75px - var(--scene-height));
+    padding-bottom:calc(var(--bar) + 18px);
+    padding-bottom:calc(100lvh - 100svh + var(--bar) + 18px);
+    justify-content:center;
+  }
+  .intro h1{font-size:clamp(27px, 4.1svh, 38px)}
+  .intro-copy.second{margin-bottom:clamp(14px, 2.6svh, 26px)}
+}
