@@ -630,3 +630,7 @@ html.free-scroll{scroll-snap-type:none}
 .walking .coat-reading{display:none}
 /* the coat frames don't line up pixel for pixel with the jacket ones: hide the jacket walk entirely */
 #world.coated .walk-pose .base-walk{opacity:0}
+/* intro: the research note lives in the "Bilimsel kanıt" sheet, not under the button on desktop */
+.intro-notes .intro-science{display:none}
+.sheet-text .sheet-sub{margin:14px 0 4px;font:600 11px/1.4 var(--sans);letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.sheet-text .sheet-sub:first-child{margin-top:0}

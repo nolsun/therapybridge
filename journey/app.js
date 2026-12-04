@@ -420,10 +420,10 @@ document.querySelector('.restart').addEventListener('click',()=>document.querySe
 
 
 // Intro on phones: the notes become two pills (bottom sheet) and the research text folds.
-{const sheet=document.querySelector('#noteSheet'),titles={'note-free':'Ücretsiz ve gönüllü','note-readers':'Uzman değerlendirmesi'};
- const openNote=id=>{const ids=id==='all'?['note-free','note-readers']:[id];
+{const sheet=document.querySelector('#noteSheet'),titles={'note-free':'Ücretsiz ve gönüllü','note-readers':'Uzman değerlendirmesi','note-science':'Bilimsel kanıt'};
+ const openNote=id=>{const ids=id==='all'?['note-free','note-readers','note-science']:[id];
   sheet.querySelector('#noteSheetTitle').textContent=id==='all'?'Bu yolculuk hakkında':titles[id];
-  sheet.querySelector('.sheet-text').innerHTML='';for(const n of ids){const p=document.createElement('p');p.textContent=document.getElementById(n).textContent;sheet.querySelector('.sheet-text').append(p);}
+  sheet.querySelector('.sheet-text').innerHTML='';for(const n of ids){if(ids.length>1){const h=document.createElement('h3');h.className='sheet-sub';h.textContent=titles[n];sheet.querySelector('.sheet-text').append(h);}const p=document.createElement('p');p.textContent=document.getElementById(n).textContent;sheet.querySelector('.sheet-text').append(p);}
   sheet.showModal();};
  document.querySelectorAll('[data-note]').forEach(b=>b.addEventListener('click',()=>openNote(b.dataset.note)));
  addEventListener('open-note',e=>openNote(e.detail));
