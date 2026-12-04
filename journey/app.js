@@ -69,7 +69,7 @@ function questionSection(stage, index) {
       <div class="chapter-heading"><span class="chapter-number">${step}</span></div>
       <h2 id="label-${question.key}">${question.title}</h2>${question.help?`<p class="choice-help" id="help-${question.key}">${question.help}</p>`:''}
       <div class="question-block">${answerField(question)}${followUpField(question)}</div>
-      <div class="question-actions"><p class="required-note" role="status" aria-live="polite"></p><button class="next-link" data-next="${index+1}">Yola devam et <svg class="button-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button></div>
+      <div class="question-actions"><p class="required-note" role="status" aria-live="polite"></p><button type="button" class="back-link" data-back="${index}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H5m6-6-6 6 6 6"/></svg>Geri dön</button><button class="next-link" data-next="${index+1}">Yola devam et <svg class="button-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button></div>
     </div>
   </section>`;
 }
@@ -95,71 +95,57 @@ let waveTimer=0,lastNudge=0;
 function nudge(scene){
  lastNudge=Date.now();const section=sceneSection(scene);if(!section)return;
  const note=section.querySelector('.required-note');if(note)note.textContent='Devam etmeden önce bir seçenek seçmelisin.';
- if(section.getBoundingClientRect().top>innerHeight*.5||section.getBoundingClientRect().bottom<innerHeight*.3)section.scrollIntoView({behavior:scrollMode()});
+ if(currentScene!==scene)showScene(scene);
  const svg=document.querySelector('#world');svg.classList.remove('waving');void svg.getBoundingClientRect();svg.classList.add('waving');
  clearTimeout(waveTimer);waveTimer=setTimeout(()=>svg.classList.remove('waving'),2600);
 }
-function goToScene(scene){const open=firstOpenScene();if(scene>open){nudge(open);return;}sceneSection(scene)?.scrollIntoView({behavior:scrollMode()});}
-// Scrolling stops at an unanswered question instead of bouncing back. The sections snap
-// (scroll-snap in style.css), so the stop is a snap position: the question's own top, or
-// lower when the question is taller than the screen, so its button stays reachable.
-function scrollLimit(){const open=firstOpenScene(),sec=sceneSection(open);if(open===Infinity||!sec||!sceneSection(open+1))return Infinity;
- const pad=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
- const r=sec.getBoundingClientRect(),top=r.top+scrollY-pad;return Math.max(top,top+r.height-(innerHeight-pad));}
-function waveAtLimit(){const open=firstOpenScene();if(Date.now()-lastNudge<2600)return;lastNudge=Date.now();
- const note=sceneSection(open)?.querySelector('.required-note');if(note)note.textContent='Devam etmeden önce bir seçenek seçmelisin.';
- const svg=document.querySelector('#world');svg.classList.remove('waving');void svg.getBoundingClientRect();svg.classList.add('waving');
- clearTimeout(waveTimer);waveTimer=setTimeout(()=>svg.classList.remove('waving'),2600);}
-addEventListener('wheel',e=>{if(e.deltaY>0&&scrollY>=scrollLimit()-1){e.preventDefault();waveAtLimit();}},{passive:false});
-addEventListener('keydown',e=>{if(['ArrowDown','PageDown','End',' '].includes(e.key)&&!e.target.closest('input,textarea,button,select')&&scrollY>=scrollLimit()-1){e.preventDefault();waveAtLimit();}});
+// Stops change only with the buttons ("Yola devam et", "Geri dön", "İlk adımı at", the map,
+// the landings). Scrolling never carries the visitor to another stop: on a stop taller than
+// the screen the page scrolls inside it, but not past its top or bottom (phones and desktop).
+let currentScene=0,navigatingUntil=0;
+const scrollPad=()=>parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
+const typing=()=>!!document.activeElement?.closest?.('input,textarea,select')||(window.visualViewport&&visualViewport.height<innerHeight*.75);
+const overlayOpen=()=>!!document.querySelector('dialog[open],.follow-up.open');
+function sceneBounds(){
+ const sec=sceneSection(currentScene);if(!sec)return [0,Infinity];
+ const max=document.documentElement.scrollHeight-innerHeight,r=sec.getBoundingClientRect();
+ let top=currentScene===0?0:r.top+scrollY-scrollPad()-(parseFloat(getComputedStyle(sec).scrollMarginTop)||0);
+ top=Math.min(Math.max(top,0),max);
+ const bar=document.querySelector('.progress')?.offsetHeight||0;
+ return [top,Math.min(max,Math.max(top,r.bottom+scrollY-innerHeight+bar))];}
+function showScene(scene){if(!sceneSection(scene))return;currentScene=scene;navigatingUntil=Date.now()+1400;
+ scrollTo({top:sceneBounds()[0],behavior:scrollMode()});}
+function keepInScene(){if(overlayOpen()||typing())return;const [t,b]=sceneBounds();
+ if(scrollY<t-2||scrollY>b+2)scrollTo({top:Math.min(Math.max(scrollY,t),b),behavior:'instant'});}
+function goToScene(scene){const open=firstOpenScene();if(scene>open){nudge(open);return;}showScene(scene);}
+addEventListener('scrollend',()=>{navigatingUntil=0;});
+const atEdge=down=>{const [t,b]=sceneBounds();return down?scrollY>=b-1:scrollY<=t+1;};
+addEventListener('wheel',e=>{if(e.target.closest?.('dialog,.follow-up-sheet'))return;
+ if(Date.now()<navigatingUntil||overlayOpen()||(e.deltaY&&atEdge(e.deltaY>0)))e.preventDefault();},{passive:false});
+addEventListener('keydown',e=>{if(e.target.closest?.('input,textarea,select,button,dialog')||overlayOpen())return;
+ const down=['ArrowDown','PageDown','End',' '].includes(e.key),up=['ArrowUp','PageUp','Home'].includes(e.key);
+ if((down||up)&&atEdge(down))e.preventDefault();});
 let touchY=0;addEventListener('touchstart',e=>{touchY=e.touches[0].clientY;},{passive:true});
-addEventListener('touchmove',e=>{if(touchY-e.touches[0].clientY>0&&scrollY>=scrollLimit()-1){e.preventDefault();waveAtLimit();}},{passive:false});
-// anything else that moves the page (scrollbar, a long wheel flick) is held at the limit
-addEventListener('scroll',()=>{const limit=scrollLimit();if(scrollY>limit+1){scrollTo({top:limit,behavior:'instant'});waveAtLimit();}},{passive:true});
-// Phones: one short swipe moves a whole section. A swipe of 14px or more goes to the next or
-// previous section (an open question still stops the visitor). A section taller than the
-// screen scrolls normally inside, and pages only from its bottom (onwards) or top (back).
-// Fields, dialogs and the note panel keep normal scrolling.
-{let start=null,lockUntil=0;
- const snapPad=()=>parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
- const current=()=>{const line=snapPad()+12;let found=null;document.querySelectorAll('[data-scene]').forEach(sec=>{if(sec.getBoundingClientRect().top<=line)found=sec;});return found||sceneSection(0);};
- addEventListener('touchstart',e=>{start=null;
-  if(innerWidth>900||e.touches.length>1||document.querySelector('dialog[open]')||e.target.closest('input,textarea,select,label,dialog,.bottom-sheet'))return;
-  const sec=current(),r=sec.getBoundingClientRect(),pad=snapPad();
-  const fits=r.height<=innerHeight-pad+2;
-  const down=fits||r.bottom<=innerHeight+2, up=fits||r.top>=pad-2;   // allowed paging directions
-  if(!down&&!up)return;
-  start={y:e.touches[0].clientY,x:e.touches[0].clientX,scene:Number(sec.dataset.scene),sec,down,up,decided:fits};},{passive:true});
- addEventListener('touchmove',e=>{if(!start)return;
-  if(!start.decided){const dy=start.y-e.touches[0].clientY;if(Math.abs(dy)<4)return;
-   if(dy>0?!start.down:!start.up){start=null;return;}               // scrolling inside the section
-   start.decided=true;}
-  if(e.cancelable)e.preventDefault();},{passive:false});
- addEventListener('touchend',e=>{if(!start)return;const t=e.changedTouches[0],dy=start.y-t.clientY,dx=start.x-t.clientX,from=start.scene,sec=start.sec,start_down=start.down,start_up=start.up;start=null;
-  if(Math.abs(dy)<14||Math.abs(dx)>Math.abs(dy)||Date.now()<lockUntil||(dy>0?!start_down:!start_up))return;
-  lockUntil=Date.now()+650;
-  // half scrolled past (coming back up from the free-scrolling room): first back to its own start
-  if(dy<0&&sec.getBoundingClientRect().top<snapPad()-20)sec.scrollIntoView({behavior:scrollMode()});
-  else if(dy>0)goToScene(from+1);else sceneSection(from-1)?.scrollIntoView({behavior:scrollMode()});},{passive:true});
- addEventListener('touchcancel',()=>{start=null;},{passive:true});}
-// The last section (form, confirmation, footer) is taller than a phone screen. With mandatory
-// snapping Safari throws it back to its top after the bounce at the page bottom, so snapping
-// is off while the visitor is in it. It comes back only once they are well up into the
-// previous section, so the nearest snap point is that section, not the room.
-{const root=document.documentElement;
- const freeScroll=()=>{const room=document.querySelector('#room');if(!room)return;
-  const pad=parseFloat(getComputedStyle(root).scrollPaddingTop)||0,top=room.getBoundingClientRect().top;
-  const prev=room.previousElementSibling?.lastElementChild||sceneSection(Number(room.dataset.scene)-1);
-  const back=pad+(prev?.getBoundingClientRect().height||innerHeight)*.6;
-  if(top<=pad+24)root.classList.add('free-scroll');else if(top>back)root.classList.remove('free-scroll');};
- addEventListener('scroll',freeScroll,{passive:true});addEventListener('resize',freeScroll);freeScroll();}
+addEventListener('touchmove',e=>{if(e.target.closest?.('dialog,.follow-up-sheet'))return;
+ if(overlayOpen()){if(e.cancelable)e.preventDefault();return;}
+ const dy=touchY-e.touches[0].clientY;if(dy&&atEdge(dy>0)&&e.cancelable)e.preventDefault();},{passive:false});
+// anything else that moves the page (scrollbar, a fast flick) is held inside the stop
+addEventListener('scroll',()=>{if(Date.now()>=navigatingUntil)keepInScene();},{passive:true});
+{let t=0;const later=()=>{clearTimeout(t);t=setTimeout(keepInScene,350);};addEventListener('resize',later);window.visualViewport?.addEventListener('resize',later);}
+// in-page links (#questions, the map dots, the logo) go through the same door
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href').slice(1);
+ const sec=id==='questions'?sceneSection(1):document.getElementById(id)?.closest('[data-scene]');if(!sec)return;
+ e.preventDefault();goToScene(Number(sec.dataset.scene));});
+document.addEventListener('click',e=>{const back=e.target.closest('[data-back]');if(!back)return;
+ showScene(back.dataset.back==='room'?Number(document.querySelector('#room').dataset.scene)-1:Number(back.dataset.back));});
+if('scrollRestoration' in history)history.scrollRestoration='manual';scrollTo(0,0);
 let typingTimer=0;
 questionRoot.addEventListener('input',e=>{if(e.target.dataset.answer){answers.set(e.target.dataset.answer,e.target.value);updateSummary();}
  if(e.target.dataset.writing){const svg=document.querySelector('#world');svg.classList.add('typing');clearTimeout(typingTimer);typingTimer=setTimeout(()=>svg.classList.remove('typing'),1200);}});
 questionRoot.addEventListener('change',e=>{if(e.target.dataset.answer){answers.set(e.target.dataset.answer,e.target.value);updateSummary();}});
 // phone bottom sheet for the follow-up note
 function closeSheet(box){if(!box?.classList.contains('open'))return;box.classList.remove('open');const b=box.querySelector('[data-sheet-open]'),t=box.querySelector('textarea');b.setAttribute('aria-expanded','false');
- const has=t.value.trim();b.classList.toggle('has-note',!!has);b.innerHTML=noteOpener(has);b.focus({preventScroll:true});}
+ const has=t.value.trim();b.classList.toggle('has-note',!!has);b.innerHTML=noteOpener(has);b.focus({preventScroll:true});setTimeout(keepInScene,400);}
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet(document.querySelector('.follow-up.open'));});
 questionRoot.addEventListener('click',e=>{
  const opener=e.target.closest('[data-sheet-open]');if(opener){const box=opener.closest('.follow-up');box.classList.add('open');opener.setAttribute('aria-expanded','true');setTimeout(()=>box.querySelector('textarea').focus({preventScroll:true}),260);return;}
@@ -407,10 +393,10 @@ const content={
  privacy:['Bu yolculuk sana ait.','<p>Cevaplarını yalnızca bir psikolog veya psikolojik danışman okur ve yalnızca sana özel yol haritanı hazırlamak için kullanır. Verilerin Türkiye\'deki sunucularda şifreli tutulur ve 72 saat sonra silinir. Yol haritan hazır olduğunda cevaplarınla birlikte e-postana da gönderilir.</p><p>Ayrıntılar: <a href="aydinlatma-metni.html" target="_blank" rel="noopener">Aydınlatma Metni</a> · <a href="acik-riza-metni.html" target="_blank" rel="noopener">Açık Rıza Metni</a></p>'],
  appointment:['Birlikte bir sonraki adım.','<p>Burada Onur Güzel ile görüşme planlayabileceğin alan yer alacak.</p><p>Bu bir tasarım önizlemesi. Henüz randevu oluşturulmuyor ve herhangi bir bilgi gönderilmiyor. Görüşme yöntemi ve takvim, bir sonraki aşamada netleşecek.</p>']
 };
-document.querySelectorAll('[data-dialog]').forEach(button=>button.addEventListener('click',()=>{const [title,body]=content[button.dataset.dialog];document.querySelector('#dialogTitle').textContent=title;document.querySelector('#dialogBody').innerHTML=body;dialog.showModal();}));
+document.querySelectorAll('[data-dialog]').forEach(button=>button.addEventListener('click',()=>{const [title,body]=content[button.dataset.dialog];document.querySelector('#dialogTitle').textContent=title;document.querySelector('#dialogBody').innerHTML=body;dialog.showModal();dialog.scrollTop=0;requestAnimationFrame(()=>{dialog.scrollTop=0;});}));
 document.querySelectorAll('.dialog-close,.dialog-done').forEach(b=>b.addEventListener('click',()=>dialog.close()));
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
-document.querySelector('.restart').addEventListener('click',()=>document.querySelector('#intro').scrollIntoView({behavior:reducedMotion?'instant':'smooth'}));
+document.querySelector('.restart').addEventListener('click',()=>showScene(0));
 
 // Header: once the page scrolls past it, it slides in from the top and stays fixed
 // (body.header-pinned also moves the sticky map down below it, see style.css).
@@ -424,9 +410,14 @@ document.querySelector('.restart').addEventListener('click',()=>document.querySe
  const openNote=id=>{const ids=id==='all'?['note-free','note-readers','note-science']:[id];
   sheet.querySelector('#noteSheetTitle').textContent=id==='all'?'Bu yolculuk hakkında':titles[id];
   sheet.querySelector('.sheet-text').innerHTML='';for(const n of ids){if(ids.length>1){const h=document.createElement('h3');h.className='sheet-sub';h.textContent=titles[n];sheet.querySelector('.sheet-text').append(h);}const p=document.createElement('p');p.textContent=document.getElementById(n).textContent;sheet.querySelector('.sheet-text').append(p);}
-  sheet.showModal();};
+  sheet.showModal();const h=sheet.querySelector('h2');h.tabIndex=-1;h.focus({preventScroll:true});sheet.scrollTop=0;requestAnimationFrame(()=>{sheet.scrollTop=0;});};
  document.querySelectorAll('[data-note]').forEach(b=>b.addEventListener('click',()=>openNote(b.dataset.note)));
  addEventListener('open-note',e=>openNote(e.detail));
  sheet.querySelector('.sheet-done').addEventListener('click',()=>sheet.close());
  sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.close();});
 }
+
+// Phones: the open note sheet follows the visible screen (above the keyboard), see style.css.
+{const vv=window.visualViewport,root=document.documentElement.style;
+ const sync=()=>{if(!vv)return;root.setProperty('--vv-top',vv.offsetTop+'px');root.setProperty('--vv-h',vv.height+'px');};
+ vv?.addEventListener('resize',sync);vv?.addEventListener('scroll',sync);sync();}
