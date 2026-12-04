@@ -91,12 +91,14 @@ Bu değerler `journey/delivery.js` içinde tanımlı.
 - Barındırma kararı: veriler yurt dışına çıkmayacak (KVKK m. 9; Gmail için de 2019/157 sayılı Kurul kararı). Site ve arka plan Türkiye'deki bir sunucuya taşınacak. Sağlayıcı henüz seçilmedi; Turhost ve Natro önerildi. `worker/` kodu o sunucuya uyarlanacak. Cloudflare yalnızca DNS için kullanılabilir, trafik onun üzerinden geçmemeli.
 
 ## Test yayını: arkadaşlarla deneme (4 Aralık 2026, YAYINDA)
-> **Yayına alındı (4 Aralık 2026):** https://therapybridge-test.clarinase03.workers.dev
+> **Yayına alındı (4 Aralık 2026):** https://therapybridge-test.therapybridge.workers.dev
 > - KV (test-APPS) oluşturuldu, id `wrangler.toml`'a yazıldı. ENC_KEY ve CODE_PEPPER secret olarak yüklendi.
 > - Testler: 76 birim + 61 uçtan uca, hepsi geçti. Uçtan uca test için geçici bir `.dev.vars` gerekiyor; test bittikten sonra silinmeli.
 > - Ortam değişkenleri `<...>` işaretleriyle girilmiş. Wrangler'a vermeden önce işaretleri ayıkla (`${V#<}`, `${V%>}`) ya da kullanıcıdan düzeltmesini iste.
 > - Bu ortamın ağı `*.workers.dev` adresine izin vermiyor, bu yüzden canlı kontrolü kullanıcı tarayıcıdan yapıyor.
-> - Sıradakiler: 4. adım (Cloudflare Access, isteğe bağlı Resend).
+> - Hesabın workers.dev alt alan adı `therapybridge` olarak değiştirildi (4 Aralık). Önizleme adresleri kapalı (`preview_urls = false`).
+> - Test ortamında `COUNSELOR_EMAIL` ve `RESEND_API_KEY` secret olarak tutuluyor, `wrangler.toml`'da yok. Böylece adres repoya girmiyor ve yayın onu silmiyor.
+> - Kullanıcı Resend kurmayı ve Zero Trust'ı (Access) açmayı seçti. Zero Trust kurulumu panelden yapılacak; ardından AUD ve ekip alan adı `[env.test.vars]`'a yazılıp yeniden yayınlanacak.
 Kullanıcı siteyi alan adı almadan canlıya alıp eşe dosta denetmek istiyor. Bu aşamada Türkiye sunucusu şart değil, Cloudflare kullanılabilir.
 - Hazır olanlar:
   - `worker/wrangler.toml` → `[env.test]`: Worker adı `therapybridge-test`, adres `therapybridge-test.<hesap>.workers.dev`.
