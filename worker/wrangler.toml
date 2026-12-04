@@ -77,8 +77,8 @@ simple = { limit = 10, period = 60 }
 [env.test.vars]
 TEST_MODE = "true"
 SITE_URL = "https://therapybridge.app"
-# Resend without a verified domain: this sender, and only to the Resend account's own address.
-MAIL_FROM = "therapybridge <onboarding@resend.dev>"
+# therapybridge.app is verified in Resend (records on Cloudflare DNS, eu-west-1)
+MAIL_FROM = "therapybridge <onurguzel@therapybridge.app>"
 # COUNSELOR_EMAIL and RESEND_API_KEY are secrets here (`npx wrangler secret put NAME --env test`),
 # so the address stays out of the repository and a deploy doesn't wipe it.
 ACCESS_TEAM_DOMAIN = "benonur.cloudflareaccess.com"
