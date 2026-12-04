@@ -429,5 +429,4 @@ document.querySelector('.restart').addEventListener('click',()=>document.querySe
  addEventListener('open-note',e=>openNote(e.detail));
  sheet.querySelector('.sheet-done').addEventListener('click',()=>sheet.close());
  sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.close();});
- const more=document.querySelector('.read-more'),copy=document.querySelector('.intro-copy.second');
- more?.addEventListener('click',()=>{const open=copy.classList.toggle('expanded');more.setAttribute('aria-expanded',String(open));more.textContent=open?'Daha az göster':'Devamını oku';});}
+}
