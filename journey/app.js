@@ -380,7 +380,28 @@ const content={
  appointment:['Birlikte bir sonraki adım.','<p>Burada Onur Güzel ile görüşme planlayabileceğin alan yer alacak.</p><p>Bu bir tasarım önizlemesi. Henüz randevu oluşturulmuyor ve herhangi bir bilgi gönderilmiyor. Görüşme yöntemi ve takvim, bir sonraki aşamada netleşecek.</p>']
 };
 document.querySelectorAll('[data-dialog]').forEach(button=>button.addEventListener('click',()=>{const [title,body]=content[button.dataset.dialog];document.querySelector('#dialogTitle').textContent=title;document.querySelector('#dialogBody').innerHTML=body;dialog.showModal();dialog.scrollTop=0;requestAnimationFrame(()=>{dialog.scrollTop=0;});}));
-document.querySelectorAll('.dialog-close,.dialog-done').forEach(b=>b.addEventListener('click',()=>dialog.close()));
+document.querySelectorAll('.dialog-close:not([data-close-legal]),.dialog-done').forEach(b=>b.addEventListener('click',()=>dialog.close()));
+// KVKK texts open in a window on the page, so the visitor never leaves the journey; the link still works without JS
+const legal=document.querySelector('#legalDialog');
+if(legal){
+  const legalCache={};
+  legal.querySelectorAll('[data-close-legal]').forEach(b=>b.addEventListener('click',()=>legal.close()));
+  legal.addEventListener('click',e=>{if(e.target===legal){const r=legal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)legal.close();}});
+  document.addEventListener('click',async e=>{
+    const a=e.target.closest('a[href$="aydinlatma-metni.html"],a[href$="acik-riza-metni.html"]');
+    if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();
+    try{
+      if(!legalCache[a.href]){const r=await fetch(a.href);if(!r.ok)throw new Error(r.status);legalCache[a.href]=new DOMParser().parseFromString(await r.text(),'text/html');}
+      const main=legalCache[a.href].querySelector('main').cloneNode(true);
+      main.querySelectorAll('.brand,.back').forEach(n=>n.remove());
+      const h1=main.querySelector('h1');legal.querySelector('#legalTitle').textContent=h1?h1.textContent:a.textContent;h1&&h1.remove();
+      const body=legal.querySelector('.legal-body');body.replaceChildren(...main.childNodes);
+      body.querySelectorAll('a[href^="#"]').forEach(l=>l.addEventListener('click',ev=>{ev.preventDefault();body.querySelector(l.getAttribute('href'))?.scrollIntoView({behavior:'smooth'});}));
+      if(!legal.open)legal.showModal();legal.scrollTop=0;requestAnimationFrame(()=>{legal.scrollTop=0;});
+    }catch{location.href=a.href;}
+  });
+}
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
 document.querySelector('.restart').addEventListener('click',()=>showScene(0));
 

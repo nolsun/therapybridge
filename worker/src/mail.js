@@ -33,8 +33,12 @@ export async function send(env, {to, subject, text, html, key}, fetcher = fetch)
       headers: {'X-Entity-Ref-ID': ref},
     }),
   });
-  // the error body may echo the recipient: log the status only
-  if (!res.ok) throw new Error(`Resend responded ${res.status}`);
+  if (!res.ok) {
+    // the error body may echo an address: keep Resend's reason, with every address masked
+    let why = '';
+    try { const e = await res.json(); why = `${e.name || ''} ${e.message || ''}`.replace(/[^\s()<>]+@[^\s()<>]+/g, '***').trim().slice(0, 240); } catch {}
+    throw new Error(`Resend responded ${res.status}${why ? `: ${why}` : ''}`);
+  }
   return res.json();
 }
 

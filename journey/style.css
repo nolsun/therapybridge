@@ -747,3 +747,20 @@ body.header-pinned{padding-top:0}
 body:has(.follow-up.open) .progress{display:none}
 /* the intro info line is plain text now (no sheet) */
 .meta-line{cursor:default}.meta-line:hover span:not(.meta-info){color:inherit}
+
+/* KVKK metinleri sayfadan ayrılmadan, pencere içinde */
+#legalDialog{max-width:720px;max-height:min(88dvh,900px);overflow-y:auto;overscroll-behavior:contain}
+#legalDialog h2{font-size:clamp(24px,5vw,32px);letter-spacing:-.5px;margin-bottom:6px}
+#legalDialog .legal-body{font-size:14px;line-height:1.75;color:var(--ink)}
+#legalDialog .legal-body p,#legalDialog .legal-body li{font-size:14px;line-height:1.75;color:var(--ink);margin:0 0 10px}
+#legalDialog .legal-body .meta{font-size:12px;color:var(--muted);margin-bottom:18px}
+#legalDialog .legal-body h2{font:normal 19px/1.3 var(--serif);letter-spacing:0;margin:28px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
+#legalDialog .legal-body ul{padding-left:20px;margin:0 0 12px}
+#legalDialog .legal-body table{width:100%;border-collapse:collapse;margin:6px 0 14px;font-size:13px}
+#legalDialog .legal-body th,#legalDialog .legal-body td{text-align:left;vertical-align:top;padding:8px 10px;border:1px solid var(--line)}
+#legalDialog .legal-body th{background:#fffaf1;font-weight:600}
+#legalDialog .legal-body .box{border:1px solid var(--line);background:#fffaf1;padding:14px 16px;margin:14px 0}
+#legalDialog .legal-body .fill{background:#f3dcd8;color:#7a3f3f;padding:1px 5px;border-radius:3px}
+#legalDialog .legal-body a{color:var(--ink)}
+#legalDialog>.primary{margin-top:20px}
+@media (max-width:560px){#legalDialog .legal-body table,#legalDialog .legal-body thead,#legalDialog .legal-body tbody,#legalDialog .legal-body tr,#legalDialog .legal-body th,#legalDialog .legal-body td{display:block}#legalDialog .legal-body th{border-bottom:0}#legalDialog .legal-body td{border-top:0}}

@@ -72,7 +72,7 @@ async function apply(request, env, ctx) {
   ctx.waitUntil(Promise.allSettled([
     sendConfirmation(env, {to: email, code, replyBy, answers}),
     sendNewApplicationNotice(env, {replyBy, ref: id}),
-  ]).then(results => results.forEach(r => r.status === 'rejected' && console.error('mail failed:', r.reason?.message))));
+  ]).then(results => results.forEach((r, i) => r.status === 'rejected' && console.error(`mail failed (${i ? 'counselor notice' : 'visitor confirmation'}):`, r.reason?.message))));
   return json({code, validHours: KEEP_HOURS, replyBy: new Date(replyBy).toISOString()});
 }
 
