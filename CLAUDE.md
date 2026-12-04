@@ -25,7 +25,8 @@ Bu değerler `journey/delivery.js` içinde tanımlı.
 - `journey/app.js`
   - SVG dünyası `mountWorld()` içinde çiziliyor.
   - Soru akışı ve zorunlu soru kontrolü burada: `isAnswered`, `firstOpenScene`, `nudge` (karakter el sallar), `goToScene`, `scrollLimit`.
-  - Mobilde not paneli alttan açılıyor.
+  - Mobilde not paneli klavyenin üstünde açılan bir kart (`--kb`, visualViewport ile).
+  - **Sahne düzeni (4 Aralık 2026, kullanıcının isteği):** Sayfa hiç kaymıyor (`html,body{overflow:hidden}`). Ekranda başlık, çizim ve tek bir durak var. Duraklar arasında yalnızca düğmelerle geçiliyor: "İlk adımı at", "Yola devam et", "Geri dön", harita noktaları ve sahanlıklar (`showScene`). `.story` programatik olarak kayıyor. Uzun bir durak kendi içinde kayıyor. Kaydırmayla durak değiştirmeyi geri getirme; iPhone'da adres çubuğu oynayınca ekran zıplıyordu.
 - `journey/delivery.js`: gönderim, demo modu, takip kodu dialogu ve geri sayım.
 - `journey/workdays.js`: Türkiye saatiyle (UTC+3) iş saati hesabı.
   - Hafta sonları ve resmî tatiller sayılmaz.
