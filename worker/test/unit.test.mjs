@@ -156,10 +156,15 @@ console.log('— e-postalar (içerik, güvenlik, spam önlemleri)');
   const n = sent.at(-1);
   check('danışman bildirimi içeriksiz (cevap ya da ziyaretçi adresi yok)', n.body.to[0] === env.COUNSELOR_EMAIL && !n.body.text.includes('Cevap') && !n.body.text.includes('ziyaretci@'));
   check('COUNSELOR_EMAIL boşsa bildirim gönderilmiyor', (await sendNewApplicationNotice({...env, COUNSELOR_EMAIL: ''}, {replyBy: Date.now()})).skipped === true);
-  await sendRoadmap(env, {to: 'ziyaretci@ornek.com', reply: 'Yol ' + nasty, createdAt: Date.now(), id: 'i1', version: 7});
+  await sendRoadmap(env, {to: 'ziyaretci@ornek.com', reply: 'Yol ' + nasty + '\nikinci satır', answers: [{question: 'Soru ' + nasty, answer: 'Cevap ' + nasty}], createdAt: Date.now(), id: 'i1', version: 7});
   const r = sent.at(-1);
-  check('KVKK: yol haritası e-postasında yol haritasının metni yok', !r.body.html.includes('Yol &lt;script') && !r.body.text.includes('Yol <script') && !r.body.text.includes(nasty));
-  check('yol haritası e-postası siteye yönlendiriyor', r.body.text.includes('Yolculuğun') && r.body.text.includes(env.SITE_URL));
+  check('yol haritası e-postasında yol haritası ve cevaplar var (düz metin ve HTML)', r.body.text.includes('Yol <script') && r.body.text.includes('Cevap <script') && r.body.text.includes('ikinci satır') && r.body.html.includes('Yol &lt;script') && r.body.html.includes('Soru &lt;script') && r.body.html.includes('Cevap &lt;script'));
+  check('yol haritası e-postasında zararlı kod çalışır hâlde yok', !/<script|<img|<[^>]*\bon[a-z]+=|href="https:\/\/kotu/i.test(r.body.html));
+  const rLinks = [...r.body.html.matchAll(/href="([^"]+)"/g)].map(m => m[1]);
+  check('yol haritası e-postasındaki tek bağlantı sitenin kendisi', rLinks.length > 0 && rLinks.every(l => l.startsWith(env.SITE_URL)), rLinks.join(' '));
+  check('yol haritası e-postası tek alıcıya gidiyor', r.body.to.length === 1 && r.body.to[0] === 'ziyaretci@ornek.com');
+  check('yol haritası e-postası e-postadaki kopyanın silinmeyeceğini söylüyor', r.body.text.includes('posta kutunda kalır') && r.body.html.includes('posta kutunda kalır'));
+  check('yol haritası e-postası siteye de yönlendiriyor', r.body.text.includes('Yolculuğun') && r.body.text.includes(env.SITE_URL));
   check('yol haritası güncellemesi ayrı anahtarla gidiyor', r.init.headers['Idempotency-Key'] === 'roadmap-i1-7');
   check('canlıda RESEND_API_KEY yoksa hata veriyor, kişisel veri kayda düşmüyor', await (async () => {
     const logs = []; const orig = console.log; console.log = (...a) => logs.push(a.join(' '));

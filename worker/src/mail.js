@@ -54,8 +54,8 @@ therapybridge bir acil durum hizmeti değildir. Acil durumlar için 112'yi aray�
 }
 const p = text => `<p style="font:15px/1.7 Helvetica,Arial,sans-serif;margin:0 0 14px">${text}</p>`;
 
-/** To the visitor, right after applying: the tracking code only. No answers: the visitor's
- *  mailbox may be abroad (Gmail, Outlook), and the answers may be health data (KVKK m. 6, m. 9). */
+/** To the visitor, right after applying: the tracking code only. The answers go out once,
+ *  with the roadmap (see sendRoadmap); this mail stays free of them. */
 export function sendConfirmation(env, {to, code, replyBy}) {
   const due = dueText(new Date(replyBy));
   const text = `Başvurun alındı
@@ -65,7 +65,7 @@ Teşekkür ederiz. Cevaplarını okuyup yol haritanı hazırlayacağız. Hazır 
 Takip kodun: ${code}
 Tahmini hazır olma zamanı: ${due}
 
-Gizliliğin için cevaplarını ve yol haritanı e-postayla göndermiyoruz. Yol haritanı ${env.SITE_URL} adresindeki "Yolculuğun" bölümünden bu kod ve e-posta adresinle görebilirsin. Bu kodu kimseyle paylaşma.
+Yol haritan hazır olduğunda cevaplarınla birlikte bu adrese göndereceğiz. ${env.SITE_URL} adresindeki "Yolculuğun" bölümünden bu kod ve e-posta adresinle de görebilirsin. Bu kodu kimseyle paylaşma.
 
 Başvurun ${KEEP_HOURS} saat boyunca saklı ve gizli kalır, ardından silinir.
 
@@ -76,7 +76,7 @@ therapybridge bir acil durum hizmeti değildir. Acil durumlar için 112'yi aray�
 <p style="font:11px Helvetica,Arial,sans-serif;letter-spacing:2px;color:#716a61;margin:0 0 6px">TAKİP KODUN</p>
 <p style="font:600 20px ui-monospace,Menlo,monospace;letter-spacing:2px;margin:0 0 12px">${escapeHtml(code)}</p>
 <p style="font:13px/1.6 Helvetica,Arial,sans-serif;color:#716a61;margin:0">Tahmini hazır olma zamanı: <strong>${escapeHtml(due)}</strong></p></div>` +
-    p(`Gizliliğin için cevaplarını ve yol haritanı e-postayla göndermiyoruz. Yol haritanı <a href="${escapeHtml(env.SITE_URL)}" style="color:#253544">therapybridge</a> sayfasındaki <strong>Yolculuğun</strong> bölümünden bu kod ve e-posta adresinle görebilirsin. Bu kodu kimseyle paylaşma.`) +
+    p(`Yol haritan hazır olduğunda cevaplarınla birlikte bu adrese göndereceğiz. <a href="${escapeHtml(env.SITE_URL)}" style="color:#253544">therapybridge</a> sayfasındaki <strong>Yolculuğun</strong> bölümünden bu kod ve e-posta adresinle de görebilirsin. Bu kodu kimseyle paylaşma.`) +
     p(`Başvurun ${KEEP_HOURS} saat boyunca saklı ve gizli kalır, ardından silinir.`),
     `Takip kodun bu e-postada. Tahmini hazır olma zamanı: ${due}`);
   return send(env, {to, subject: 'Başvurun alındı · therapybridge', text, html, key: `confirm-${code}`});
@@ -94,22 +94,38 @@ export function sendNewApplicationNotice(env, {replyBy, ref}) {
   return send(env, {to: env.COUNSELOR_EMAIL, subject: 'Yeni başvuru · therapybridge', text, html, key: `notice-${ref}`});
 }
 
-/** To the visitor, when the roadmap is written: a notice only, the roadmap itself is on the site. */
-export function sendRoadmap(env, {to, createdAt, id = '', version = Date.now()}) {
+/** To the visitor, when the roadmap is written: the roadmap and their own answers.
+ *  The visitor consented to this (Açık Rıza Metni 1.1: the mailbox may be abroad, KVKK m. 9/6).
+ *  Everything they or the counselor wrote is escaped; the only link is the site itself. */
+export function sendRoadmap(env, {to, reply = '', answers = [], createdAt, id = '', version = Date.now()}) {
   const until = dueText(new Date(createdAt + KEEP_HOURS * 3600e3));
+  const block = t => `<div style="border:1px solid #d9c7b1;background:#fffaf1;padding:18px 20px;margin:0 0 22px;font:15px/1.7 Georgia,serif;white-space:pre-line">${escapeHtml(t)}</div>`;
+  const qa = answers.map(a => `<p style="font:13px/1.5 Helvetica,Arial,sans-serif;color:#716a61;margin:0 0 2px">${escapeHtml(a.question)}</p>
+<p style="font:15px/1.6 Helvetica,Arial,sans-serif;margin:0 0 14px;white-space:pre-line">${escapeHtml(a.answer)}</p>`).join('');
+  const qaText = answers.map(a => `- ${a.question}\n  ${a.answer.replace(/\n/g, '\n  ')}`).join('\n\n');
+  const keepNote = `Sitedeki kaydın ${until} tarihinde silinir. Bu e-posta ise posta kutunda kalır; istemezsen silebilirsin.`;
   const text = `Yol haritan hazır
 
 Cevaplarını okuduk ve sana özel yol haritanı hazırladık.
 
-Gizliliğin için yol haritanı e-postayla göndermiyoruz. ${env.SITE_URL} adresindeki "Yolculuğun" bölümünden takip kodun ve e-posta adresinle görebilirsin.
+YOL HARİTAN
+${reply}
+${answers.length ? `
+CEVAPLARIN
+${qaText}
+` : ''}
+Yol haritanı ${env.SITE_URL} adresindeki "Yolculuğun" bölümünden takip kodun ve e-posta adresinle de görebilirsin.
 
-Yol haritan ${until} tarihine kadar saklı kalır, ardından silinir.
+${keepNote}
 
 therapybridge bir acil durum hizmeti değildir. Acil durumlar için 112'yi arayın.`;
+  const h2 = t => `<p style="font:11px Helvetica,Arial,sans-serif;letter-spacing:2px;color:#716a61;margin:24px 0 8px">${t}</p>`;
   const html = layout('Yol haritan hazır',
     p('Cevaplarını okuduk ve sana özel yol haritanı hazırladık.') +
-    p(`Gizliliğin için yol haritanı e-postayla göndermiyoruz. <a href="${escapeHtml(env.SITE_URL)}" style="color:#253544">therapybridge</a> sayfasındaki <strong>Yolculuğun</strong> bölümünden takip kodun ve e-posta adresinle görebilirsin.`) +
-    p(`Yol haritan <strong>${escapeHtml(until)}</strong> tarihine kadar saklı kalır, ardından silinir.`),
-    'Yol haritan hazır; sitede takip kodunla görebilirsin.');
+    h2('YOL HARİTAN') + block(reply) +
+    (answers.length ? h2('CEVAPLARIN') + `<div style="border-top:1px solid #d9c7b1;padding-top:14px;margin:0 0 18px">${qa}</div>` : '') +
+    p(`Yol haritanı <a href="${escapeHtml(env.SITE_URL)}" style="color:#253544">therapybridge</a> sayfasındaki <strong>Yolculuğun</strong> bölümünden takip kodun ve e-posta adresinle de görebilirsin.`) +
+    p(escapeHtml(keepNote)),
+    'Yol haritan hazır; bu e-postada cevaplarınla birlikte.');
   return send(env, {to, subject: 'Yol haritan hazır · therapybridge', text, html, key: `roadmap-${id}-${version}`});
 }

@@ -14,7 +14,7 @@ import {normaliseEmail, cleanAnswers, domainTakesMail, text, LIMITS} from './val
 import {SITE_HEADERS, withHeaders} from './headers.js';
 
 const REPLY_HOURS = 24;          // working hours, same rule as the countdown on the page
-const CONSENT_VERSION = '1.0';
+const CONSENT_VERSION = '1.1';
 const VARIANTS = new Set(['main', 'doctors']);   // which page the application came from (/, /doctors)   // aydinlatma-metni.html / acik-riza-metni.html "Sürüm"
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
